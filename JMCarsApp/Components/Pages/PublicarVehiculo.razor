@@ -3,7 +3,11 @@
 @using Microsoft.Maui.Devices.Sensors
 @using Microsoft.Maui.Storage
 @using Microsoft.Maui.ApplicationModel
+@using JMCarsApp.DTOs
+@inject VehiculoService Vehiculos
+@inject ImagenService Imagenes
 @inject SessionService Sesion
+@inject ClienteService Clientes
 @inject NavigationManager Navegacion
 
 <PageTitle>Publicar Vehiculo</PageTitle>
@@ -106,7 +110,7 @@
                 }
             </div>
 
-            <button type="btn btn-primary w-100" @onclick="Validar">Continuar</button>
+            <button type="button" class="btn btn-primary w-100" @onclick="Publicar" disabled="@publicando"> @(publicando ? "Subiendo Fotos..." : "Publicar")</button>
 
         </div>
 
@@ -133,6 +137,7 @@
     private const int AnchoMaximoFoto = 1600;
     private const int CalidadFoto = 85;
     private record FotoElegida(FileResult Archivo, string VistaPrevia);
+    private bool publicando;
     private List<FotoElegida> fotos = new();
 
     protected override void OnInitialized()
@@ -182,7 +187,7 @@
         }
     }
 
-    private void Validar()
+    private bool Validar()
     {
         error = null;
         mensaje = null;
@@ -191,13 +196,73 @@
         || km == null || string.IsNullOrWhiteSpace(motorizacion) || precio == null || string.IsNullOrWhiteSpace(descripcion))
         {
             error = "Completa todos los campos";
-            return;
+            return false;
         }
         if(latitud == null || longitud == null)
         {
             error = "Brinda la ubicacion del vehiculo";
+            return false;
         }
-        mensaje = "Datos validos (falta agregar fotos)";
+        if(fotos.Count == 0)
+        {
+            error = "Agrega al menos una foto a tu vehiculo";
+            return false;
+        }
+
+        return true;
+    }
+
+    private async Task Publicar()
+    {
+        if(!Validar())
+        {
+            return;
+        }
+        publicando = true;
+        try
+        {
+            ClienteDTO? cliente = await Clientes.ObtenerPorId(Sesion.Usuario!.IdUsuario);
+            if(cliente == null)
+            {
+                error = "No se pudieron obtener tus datos, intentalo nuevamente";
+                return;
+            }
+            cliente.Contrasena = null;
+
+            List<FileResult> archivos = fotos.Select(f => f.Archivo).ToList();
+            List<string> rutas = await Imagenes.SubirFotos(archivos);
+
+            VehiculoDTO vehiculo = new VehiculoDTO
+                {
+                    Precio = precio!.Value,
+                    Km = km!.Value,
+                    Anio = anio!.Value,
+                    CajaCambios = cajaCambios,
+                    Motorizacion = motorizacion,
+                    Descripcion = descripcion,
+                    Latitud = Math.Round((decimal)latitud!.Value, 6),
+                    Longitud = Math.Round((decimal)longitud!.Value, 6),
+                    Fotografia = rutas,
+                    Vendedor = cliente,
+                    Modelo = new ModeloDTO
+                    {
+                        IdModelo = 1,
+                        Modelo = modelo.Trim(),
+                        Marca = new MarcaDTO { IdMarca = 1, NombreMarca = marca.Trim() }
+                    }
+                };
+
+                await Vehiculos.RegistrarVehiculo(vehiculo);
+                Navegacion.NavigateTo("/");
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;    
+        }
+        finally
+        {
+            publicando = false;
+        }
     }
 
     private async Task SacarFoto()

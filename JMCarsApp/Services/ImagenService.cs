@@ -1,4 +1,7 @@
 ﻿using System.Collections.Concurrent;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using Microsoft.Maui.Storage;
 
 namespace JMCarsApp.Services
 {
@@ -39,5 +42,29 @@ namespace JMCarsApp.Services
                 return null;
             }
         }
+
+        public async Task<List<string>> SubirFotos(List<FileResult> archivos)
+        {
+            using MultipartFormDataContent contenido = new MultipartFormDataContent();
+
+            foreach(FileResult archivo in archivos)
+            {
+                Stream stream = await archivo.OpenReadAsync();
+                StreamContent parte = new StreamContent(stream);
+                parte.Headers.ContentType = new MediaTypeHeaderValue(archivo.ContentType ?? "image/jpeg");
+                contenido.Add(parte, "fotos",archivo.FileName);
+            }
+
+            HttpResponseMessage respuesta = await _httpClient.PostAsync("api/imagen/subir", contenido);
+            if(!respuesta.IsSuccessStatusCode)
+            {
+                throw new Exception(await ErrorHelper.LeerMensajeError(respuesta, "No se han podido subir las fotos"));
+            }
+            RespuestaSubida? resultado = await respuesta.Content.ReadFromJsonAsync<RespuestaSubida>();
+            return resultado?.Rutas ?? new List<string>();
+
+        }
+
+        private record RespuestaSubida(List<string> Rutas);
     }
 }
