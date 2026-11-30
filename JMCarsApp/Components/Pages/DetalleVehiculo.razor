@@ -4,6 +4,9 @@
 @inject VehiculoService ServicioVehiculos
 @inject ImagenService ServicioImagenes
 @inject IJSRuntime JS
+@inject ChatService ServicioChat
+@inject SessionService Sesion
+@inject NavigationManager Navegacion
 
 <PageTitle>Detalles del Vehiculo</PageTitle>
 
@@ -155,6 +158,21 @@ else
         <p class="mb-0"><strong>Telefono:</strong> @(vehiculo.Vendedor?.Telefono ?? "No Disponible")</p>
     </div>
 </div>
+
+@if (PuedeContactar)
+{
+    <div class="card mb-4 shadow-sm border-success">
+        <div class="card-body text-center">
+            @if (!string.IsNullOrEmpty(errorChat))
+            {
+                <div class="alert alert-danger">@errorChat</div>
+            }
+            <button class="btn btn-primary w-100" disabled="@contactando" @onclick="ContactarVendedor">
+                <i class="bi bi-chat-dots"></i> Contactar vendedor
+            </button>
+        </div>
+    </div>
+}
 }
 
 @code
@@ -168,6 +186,10 @@ else
     private bool cargando = true;
     private string? mensajeError;
     private bool mapaPendiente;
+    private bool contactando;
+    private string? errorChat;
+
+    private bool PuedeContactar => Sesion.EsCliente && vehiculo?.Vendedor != null && vehiculo.Vendedor.IdUsuario != Sesion.Usuario!.IdUsuario;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -227,6 +249,26 @@ else
             catch (Exception)
             {
             }
+        }
+    }
+
+    private async Task ContactarVendedor()
+    {
+        contactando = true;
+        errorChat = null;
+
+        try
+        {
+            int idChat = await ServicioChat.ObtenerOCrearChat(vehiculo!.IdVehiculo, Sesion.Usuario!.IdUsuario, vehiculo.Vendedor.IdUsuario);
+            Navegacion.NavigateTo($"chat/{idChat}");
+        }
+        catch (Exception ex)
+        {
+            errorChat = ex.Message;
+        }
+        finally
+        {
+            contactando = false;
         }
     }
 }

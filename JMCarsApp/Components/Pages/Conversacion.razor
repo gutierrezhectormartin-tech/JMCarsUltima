@@ -1,0 +1,181 @@
+@page "/chat/{IdChat:int}"
+@page "/chat/{IdChat:int}/vehiculo/{IdVehiculo:int}"
+@implements IDisposable
+@using JMCarsApp.DTOs
+@using JMCarsApp.Services
+@inject ChatService ServicioChat
+@inject SessionService Sesion
+@inject NavigationManager Navegacion
+@inject IJSRuntime JS
+
+<PageTitle>Conversación</PageTitle>
+
+<div class="mb-3">
+    <a href="@RutaVolver" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+</div>
+
+<div class="mb-3">
+    <h2 class="mb-1">Conversación</h2>
+    <div class="text-muted small">@(EsVendedor ? "Chateá con el comprador" : "Chateá con el vendedor")</div>
+</div>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="card mb-3">
+    <div class="card-body" style="height: 55vh; overflow-y: auto;" id="contenedor-mensajes">
+        @if (cargando)
+        {
+            <p class="text-muted text-center mt-5">Cargando mensajes...</p>
+        }
+        else if (mensajes.Count == 0)
+        {
+            <p class="text-muted text-center mt-5">Todavía no hay mensajes en este chat</p>
+        }
+        else
+        {
+            @foreach (var m in mensajes)
+            {
+                @if (m.UsuarioEmisor?.IdUsuario == Sesion.Usuario?.IdUsuario)
+                {
+                    <div class="d-flex justify-content-end mb-2">
+                        <div class="bg-primary text-white px-3 py-2" style="max-width: 80%; border-radius: 14px 14px 4px 14px;">
+                            <div class="small fw-bold">Vos</div>
+                            <div>@m.Contenido</div>
+                            <div class="small text-white-50 text-end">@m.FechaHora.ToString("HH:mm")</div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex justify-content-start mb-2">
+                        <div class="px-3 py-2" style="max-width: 80%; background-color: #e9edf5; border-radius: 14px 14px 14px 4px;">
+                            <div class="small fw-bold" style="color: var(--jm-azul);">@m.UsuarioEmisor?.NombreCompleto</div>
+                            <div>@m.Contenido</div>
+                            <div class="small text-muted text-end">@m.FechaHora.ToString("HH:mm")</div>
+                        </div>
+                    </div>
+                }
+            }
+        }
+    </div>
+</div>
+
+<form @onsubmit="Enviar">
+    <div class="input-group">
+        <input type="text" class="form-control" placeholder="Nuevo mensaje..." enterkeyhint="send"
+               @bind="nuevoMensaje" @bind:event="oninput" />
+        <button type="submit" class="btn btn-primary" disabled="@(enviando || string.IsNullOrWhiteSpace(nuevoMensaje))">
+            <i class="bi bi-send"></i>
+        </button>
+    </div>
+</form>
+
+@code {
+    [Parameter] public int IdChat { get; set; }
+    [Parameter] public int? IdVehiculo { get; set; }
+
+    private List<MensajeDTO> mensajes = new List<MensajeDTO>();
+    private string? nuevoMensaje;
+
+    private bool cargando = true;
+    private bool enviando;
+    private string? error;
+
+    private bool bajarPendiente;
+    private PeriodicTimer temporizador = new PeriodicTimer(TimeSpan.FromSeconds(10));
+
+    private bool EsVendedor => IdVehiculo.HasValue;
+    private string RutaVolver => EsVendedor ? $"consultas/vehiculo/{IdVehiculo}" : "chats";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Sesion.EstadoLogueado || !Sesion.EsCliente)
+        {
+            Navegacion.NavigateTo("login");
+            return;
+        }
+
+        await CargarMensajes();
+        cargando = false;
+
+        _ = ActualizarCadaDiezSegundos();
+    }
+
+    private async Task CargarMensajes()
+    {
+        try
+        {
+            List<MensajeDTO> recibidos = await ServicioChat.ObtenerMensajes(IdChat, Sesion.Usuario!.IdUsuario);
+
+            if (recibidos.Count != mensajes.Count)
+            {
+                bajarPendiente = true;
+            }
+            mensajes = recibidos;
+            error = null;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task ActualizarCadaDiezSegundos()
+    {
+        while (await temporizador.WaitForNextTickAsync())
+        {
+            await CargarMensajes();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task Enviar()
+    {
+        if (string.IsNullOrWhiteSpace(nuevoMensaje))
+        {
+            return;
+        }
+
+        enviando = true;
+
+        try
+        {
+            await ServicioChat.EnviarMensaje(IdChat, Sesion.Usuario!.IdUsuario, nuevoMensaje.Trim());
+            nuevoMensaje = null;
+            await CargarMensajes();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            enviando = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (bajarPendiente)
+        {
+            bajarPendiente = false;
+            try
+            {
+                await JS.InvokeVoidAsync("chatConversacion.bajarAlFinal", "contenedor-mensajes");
+            }
+            catch (Exception)
+            {
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        temporizador.Dispose();
+    }
+}

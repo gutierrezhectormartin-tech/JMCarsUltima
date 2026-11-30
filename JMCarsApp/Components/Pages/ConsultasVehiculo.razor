@@ -1,0 +1,154 @@
+@page "/consultas/vehiculo/{IdVehiculo:int}"
+@using JMCarsApp.DTOs
+@using JMCarsApp.Services
+@inject ChatService ServicioChat
+@inject VehiculoService ServicioVehiculo
+@inject SessionService Sesion
+@inject NavigationManager Navegacion
+
+<PageTitle>Consultas del vehículo</PageTitle>
+
+<div class="mb-3">
+    <h2 class="mb-1">Consultas del vehículo</h2>
+    @if (vehiculo != null)
+    {
+        <div class="fw-bold" style="color: var(--jm-azul);">
+            @vehiculo.Modelo?.Marca?.NombreMarca @vehiculo.Modelo?.Modelo @vehiculo.Anio
+        </div>
+    }
+    <div class="text-muted small">Compradores interesados en tu vehículo</div>
+</div>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="card card-body mb-3">
+    <div class="d-flex gap-2">
+        <input type="text" class="form-control" placeholder="Interesado o parte del último mensaje"
+               @bind="buscar" @bind:event="oninput" />
+        <button class="btn btn-outline-secondary" @onclick="LimpiarFiltro">Limpiar</button>
+    </div>
+</div>
+
+@if (cargando)
+{
+    <div class="text-center text-muted my-5">Cargando consultas...</div>
+}
+else if (Filtrados.Count == 0)
+{
+    <div class="card card-body p-5 text-center">
+        <i class="bi bi-chat-square-text text-muted" style="font-size: 2.5rem;"></i>
+        @if (!string.IsNullOrWhiteSpace(buscar))
+        {
+            <h5 class="mt-3">No hay consultas con ese texto</h5>
+            <p class="text-muted mb-0">Probá con otra búsqueda o limpiá el filtro.</p>
+        }
+        else
+        {
+            <h5 class="mt-3">Todavía no tenés consultas</h5>
+            <p class="text-muted mb-0">Cuando alguien te consulte por este vehículo, la conversación va a aparecer acá.</p>
+        }
+    </div>
+}
+else
+{
+    <div class="text-muted small mb-2">@Filtrados.Count resultado(s)</div>
+
+    @foreach (var chat in Filtrados)
+    {
+        <a href="chat/@chat.IdChat/vehiculo/@IdVehiculo" class="card card-body mb-3 d-block text-decoration-none text-reset">
+            <div class="d-flex align-items-center gap-3">
+                <div class="flex-shrink-0 d-flex align-items-center justify-content-center rounded-circle"
+                     style="width: 48px; height: 48px; background-color: #e9edf5; color: var(--jm-azul); font-size: 1.3rem;">
+                    <i class="bi bi-person"></i>
+                </div>
+                <div class="flex-grow-1" style="min-width: 0;">
+                    <div class="fw-bold" style="color: var(--jm-azul);">@chat.NombreOtroUsuario</div>
+                    @if (!string.IsNullOrEmpty(chat.UltimoMensaje))
+                    {
+                        <div class="text-truncate small">@chat.UltimoMensaje</div>
+                    }
+                </div>
+                @if (chat.FechaUltimoMensaje.HasValue)
+                {
+                    <div class="text-muted small text-end flex-shrink-0">
+                        @chat.FechaUltimoMensaje.Value.ToString("dd/MM")<br />
+                        @chat.FechaUltimoMensaje.Value.ToString("HH:mm")
+                    </div>
+                }
+            </div>
+        </a>
+    }
+}
+
+@code {
+    [Parameter] public int IdVehiculo { get; set; }
+
+    private VehiculoDTO? vehiculo;
+    private List<ChatDTO> chats = new List<ChatDTO>();
+
+    private string? buscar;
+
+    private bool cargando = true;
+    private string? error;
+
+    private List<ChatDTO> Filtrados
+    {
+        get
+        {
+            IEnumerable<ChatDTO> resultado = chats;
+
+            if (!string.IsNullOrWhiteSpace(buscar))
+            {
+                string texto = buscar.Trim();
+                resultado = resultado.Where(c =>
+                    (c.NombreOtroUsuario ?? "").Contains(texto, StringComparison.OrdinalIgnoreCase)
+                    || (c.UltimoMensaje ?? "").Contains(texto, StringComparison.OrdinalIgnoreCase));
+            }
+
+            return resultado.OrderByDescending(c => c.FechaUltimoMensaje).ToList();
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!Sesion.EstadoLogueado || !Sesion.EsCliente)
+        {
+            Navegacion.NavigateTo("login");
+            return;
+        }
+
+        cargando = true;
+        error = null;
+
+        try
+        {
+            vehiculo = await ServicioVehiculo.DetalleVehiculo(IdVehiculo);
+
+            if (vehiculo == null || vehiculo.Vendedor?.IdUsuario != Sesion.Usuario!.IdUsuario)
+            {
+                vehiculo = null;
+                chats = new List<ChatDTO>();
+                error = "Solo podés ver las consultas de tus propios vehículos.";
+                return;
+            }
+
+            chats = await ServicioChat.ListarChatsPorVehiculo(IdVehiculo);
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void LimpiarFiltro()
+    {
+        buscar = null;
+    }
+}
