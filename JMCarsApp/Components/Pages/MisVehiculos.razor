@@ -12,51 +12,200 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">Mis Vehiculos</h4>
         <a href="vehiculo/publicar" class="btn btn-primary btn-sm">
-            <i class="bi bi-plus-cicle"></i> Nueva    
+            <i class="bi bi-plus-circle"></i> Nueva
         </a>
     </div>
-</div>
 
-@if(!string.IsNullOrEmpty(error))
-{
-    <div class="alert alert-danger">@error</div>
-}
 
-<div class="mb-2">
-    <input type="text" class="form-control" placeholder="Marca, modelo o año" enterkeyhint="search" @bind="buscar" @bind:event="oninput"/>
-</div>
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-danger">@error</div>
+    }
 
-<div class="mb-2">
-    <select class="form-select" @bind="estado">
-        <option value="">Todos los estados</option>
-        <option value="1">Pendiente</option>
-        <option value="2">Aprobada</option>
-        <option value="3">Rechazada</option>
-        <option value="4">Inactiva</option>
-        <option value="5">En Tramite</option>
-        <option value="6">Vendido</option>
-    </select>
-</div>
-<div class="d-flex gap-2 mb-3">
-    <button type="button" class="btn btn-primary" @onclick="Filtrar" disabled="@cargando">Filtrar</button>
-    <button type="button" class="btn btn-outline-secondary" @onclick="Limpiar" diabled="@cargando">Limpiar</button>
-</div>
-
-@if(cargando)
-{
-    <div class="text-muted">Cargando tus vehiculos...</div>
-}
-else if(consultado && !filtrados.Any())
-{
-    <div class="alert alert-info">
-        <i class="bi bi-info-circle"></i>
-        @(HayFiltros ? "No hay vehiculos con estos filtros" : "Todavia no tenes nignun vehiculo publicado")
+    <div class="mb-2">
+        <input type="text" class="form-control" placeholder="Marca, modelo o año" enterkeyhint="search" @bind="buscar" @bind:event="oninput" />
     </div>
-}
-else
+
+    <div class="mb-2">
+        <select class="form-select" @bind="estado">
+            <option value="">Todos los estados</option>
+            <option value="1">Pendiente</option>
+            <option value="2">Aprobada</option>
+            <option value="3">Rechazada</option>
+            <option value="4">Inactiva</option>
+            <option value="5">En Tramite</option>
+            <option value="6">Vendido</option>
+        </select>
+    </div>
+    <div class="d-flex gap-2 mb-3">
+        <button type="button" class="btn btn-primary" @onclick="Filtrar" disabled="@cargando">Filtrar</button>
+        <button type="button" class="btn btn-outline-secondary" @onclick="Limpiar" disabled="@cargando">Limpiar</button>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-muted">Cargando tus vehiculos...</div>
+    }
+    else if (consultado && !filtrados.Any())
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i>
+            @(HayFiltros ? "No hay vehiculos con estos filtros" : "Todavia no tenes nignun vehiculo publicado")
+        </div>
+    }
+    else
+    {
+        <div class="text-muted small mb-2">Mostrando @Visibles.Count() de @filtrados.Count</div>
+        @foreach (VehiculoDTO v in Visibles)
+        {
+            var est = DatosEstado(v.IdEstadoPublicacion);
+            string? ruta = v.Fotografia?.FirstOrDefault()?.Replace("\\", "/");
+
+            <div class="card mb-2">
+                <a href="vehiculo/@v.IdVehiculo" class="d-block text-decoration-none text-reset">
+                    <div class="d-flex">
+                        @if (ruta != null && fotos.TryGetValue(ruta, out string? uri) && uri != null)
+                        {
+                                <img src="@uri" alt="Foto del Vehiculo" style="width: 110px; height: 90px; object-fit: cover;" class="rounded-start" />
+                        }
+                        else
+                        {
+                            <div class="bg-light d-flex align-items-center justify-content-center rounded-start" style="width: 110px; height: 90px;">
+                                <i class="bi bi-image text-muted"></i>
+                            </div>
+                        }
+                        <div class="p-2 flex-grow-1">
+                            <strong>@v.Modelo?.Marca?.NombreMarca @v.Modelo?.Modelo</strong>
+                            <div class="text-muted small">Año: @v.Anio - @v.Km.ToString("N0") Km - </div>
+                            <div class="fw-bold">U$S @v.Precio.ToString("N0")</div>
+                            <span class="badge @est.Clase"><i class="bi @est.Icono"></i> @est.Texto</span>
+                        </div>
+                    </div>
+                </a>
+                <div class="d-flex gap-2 p-2 border-top">
+                    <a href="consultas/vehiculo/@v.IdVehiculo" class="btn btn-outline-info btn-sm">
+                        <i class="bi bi-chat-dots"></i> Consultas
+                    </a>
+                </div>
+            </div>
+        }
+        @if (HayMas)
+        {
+            <div class="d-grid mt-3 mb-4">
+                <button type="button" class="btn btn-outline-primary" @onclick="CargarMas">Cargar mas...</button>
+            </div>
+        }
+    }
+</div>
+@code
 {
-    
-}
-@code {
+    private const int TamanoPagina = 10;
+    private List<VehiculoDTO> todos = new();
+    private List<VehiculoDTO> filtrados = new();
+    private Dictionary<string, string?> fotos = new();
+    private int? estado;
+    private string buscar = "";
+    private int? estadoAplicado;
+    private string buscarAplicado = "";
+    private int cantidadVisible = TamanoPagina;
+    private bool cargando = true;
+    private bool consultado;
+    private string? error;
+
+    private IEnumerable<VehiculoDTO> Visibles => filtrados.Take(cantidadVisible);
+    private bool HayMas => filtrados.Count > cantidadVisible;
+    private bool HayFiltros => estadoAplicado.HasValue || !string.IsNullOrWhiteSpace(buscarAplicado);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if(!Sesion.EstadoLogueado || !Sesion.EsCliente)
+        {
+            Navegacion.NavigateTo("login");
+            return;
+        }
+        try
+        {
+            todos = await Vehiculos.ListarMisVehiculos(Sesion.Usuario!.IdUsuario.ToString());
+            AplicarFiltros();
+            cargando = false;
+            consultado = true;
+            StateHasChanged();
+            await CargarFotos();
+        }
+        catch(Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+            consultado = true;
+        }
+    }
+    private void AplicarFiltros()
+    {
+        IEnumerable<VehiculoDTO> lista = todos;
+        if(estadoAplicado.HasValue)
+        {
+            lista = lista.Where(v => v.IdEstadoPublicacion == estadoAplicado.Value);
+
+        }
+        if(!string.IsNullOrWhiteSpace(buscarAplicado))
+        {
+            string texto = buscarAplicado.Trim();
+
+            lista = lista.Where(v => (v.Modelo?.Marca?.NombreMarca ?? "").Contains(texto, StringComparison.OrdinalIgnoreCase)
+            ||(v.Modelo?.Modelo ?? "").Contains(texto, StringComparison.OrdinalIgnoreCase)
+            || v.Anio.ToString().Contains(texto));
+        }
+        filtrados = lista.OrderByDescending(v => v.IdVehiculo).ToList();
+        cantidadVisible = TamanoPagina;
+    }
+
+    private async Task Filtrar()
+    {
+        estadoAplicado = estado;
+        buscarAplicado = buscar;
+        AplicarFiltros();
+        await CargarFotos();
+    }
+
+    private async Task Limpiar()
+    {
+        estado = null;
+        buscar = "";
+        await Filtrar();
+    }
+
+    private async Task CargarMas()
+    {
+        cantidadVisible += TamanoPagina;
+        await CargarFotos();
+    }
+
+    private async Task CargarFotos()
+    {
+        foreach(VehiculoDTO v in Visibles.ToList())
+        {
+            string? ruta = v.Fotografia?.FirstOrDefault()?.Replace("\\", "/");
+            if(ruta == null || fotos.ContainsKey(ruta))
+            {
+                continue;
+            }
+            fotos[ruta] = await Imagenes.ObtenerDataUri(ruta);
+            StateHasChanged();
+        }
+    }
+
+    private static (string Texto, string Clase, string Icono) DatosEstado(int idEstado) => idEstado switch
+    {
+        1 => ("Pendiente", "bg-warning", "bi-clock"),
+        2 => ("Aprobada", "bg-success", "bi-check-circle"),
+        3 => ("Rechazada", "bg-danger", "bi-x-circle"),
+        4 => ("Inactiva", "bg-secondary", "bi-slash-circle"),
+        5 => ("En Tramite", "bg-info", "bi-hourglass-split"),
+        6 => ("Vendido", "bg-dark", "bi-bag-check"),
+        _ => ("Desconocido", "bg-light text-dark", "bi-question-circle")
+    };
 
 }
