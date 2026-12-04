@@ -22,6 +22,11 @@
         <div class="alert alert-danger">@error</div>
     }
 
+    @if(!string.IsNullOrEmpty(mensaje))
+    {
+        <div class="alert alert-success">@mensaje</div>
+    }
+
     <div class="mb-2">
         <input type="text" class="form-control" placeholder="Marca, modelo o año" enterkeyhint="search" @bind="buscar" @bind:event="oninput" />
     </div>
@@ -147,6 +152,7 @@
     private int? estadoAplicado;
     private string buscarAplicado = "";
     private int cantidadVisible = TamanoPagina;
+    private string? mensaje;
     private bool cargando = true;
     private bool consultado;
     private string? error;
@@ -181,10 +187,13 @@
 
         procesando = true;
         error = null;
+        mensaje = null;
 
         try
         {
             await Vehiculos.CambiarEstadoVehiculo(vehiculoAConfirmar.IdVehiculo, estadoNuevo,Sesion.Usuario!.RolUsu);
+            mensaje = estadoNuevo == 4 ? "La publicacion fue inactivada" : "La publicacion fue activada";
+            await Recargar();
         }
         catch (Exception ex)
         {
@@ -194,7 +203,25 @@
         {
             procesando = false;
             vehiculoAConfirmar = null;
+            _ = OcultarAvisosLuego();
         }
+    }
+
+    private async Task Recargar()
+    {
+        int visiblesActuales = cantidadVisible;
+        todos = await Vehiculos.ListarMisVehiculos(Sesion.Usuario!.IdUsuario.ToString());
+        AplicarFiltros();
+        cantidadVisible = visiblesActuales;
+        await CargarFotos();
+    }
+
+    private async Task OcultarAvisosLuego()
+    {
+        await Task.Delay(4000);
+        mensaje = null;
+        error = null;
+        StateHasChanged();
     }
     protected override async Task OnInitializedAsync()
     {
