@@ -46,7 +46,7 @@
                     <select class="form-select" @bind="cajaCambios">
                         <option value="">Seleccione...</option>
                         <option value="Manual">Manual</option>
-                        <option value="Automática">Automatica</option>
+                        <option value="Automática">Automática</option>
                     </select>
                 </div>
             </div>
@@ -81,15 +81,15 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Fotos del Vehiculo (@fotos.Count de @MaximoFotos)</label>
+                <label class="form-label">Fotos del Vehiculo (@TotalFotos de @MaximoFotos)</label>
                 <div class="row g-2">
                     <div class="col-6 d-grid">
-                        <button type="button" class="btn btn-outline-primary" @onclick="SacarFoto" disabled="@(fotos.Count >= MaximoFotos)">
+                        <button type="button" class="btn btn-outline-primary" @onclick="SacarFoto" disabled="@(TotalFotos >= MaximoFotos)">
                             <i class="bi bi-camera"></i> Sacar Foto
                         </button>
                     </div>
                     <div class="col-6 d-grid">
-                        <button type="button" class="btn btn-outline-primary" @onclick="ElegirDeGaleria" disabled="@(fotos.Count >= MaximoFotos)">
+                        <button type="button" class="btn btn-outline-primary" @onclick="ElegirDeGaleria" disabled="@(TotalFotos >= MaximoFotos)">
                             <i class="bi bi-images"></i> Galeria
                         </button>
                     </div>
@@ -136,7 +136,7 @@
                 }
             </div>
 
-            <button type="button" class="btn btn-primary w-100" @onclick="Publicar" disabled>Guardar Cambios</button>
+            <button type="button" class="btn btn-primary w-100" @onclick="Guardar" disabled="@publicando">@(publicando ? "Guardando..." : "Guardar")</button>
 
         </div>
 
@@ -188,6 +188,8 @@
             Navegacion.NavigateTo("login");
             return;
         }
+
+       
         try
         {
             vehiculoActual = await Vehiculos.DetalleVehiculo(IdVehiculo);
@@ -280,50 +282,92 @@
         return true;
     }
 
-    private async Task Publicar()
+    // private async Task Publicar()
+    // {
+    //     if (!Validar())
+    //     {
+    //         return;
+    //     }
+    //     publicando = true;
+    //     try
+    //     {
+    //         ClienteDTO? cliente = await Clientes.ObtenerPorId(Sesion.Usuario!.IdUsuario);
+    //         if (cliente == null)
+    //         {
+    //             error = "No se pudieron obtener tus datos, intentalo nuevamente";
+    //             return;
+    //         }
+    //         cliente.Contrasena = null;
+
+    //         List<FileResult> archivos = fotos.Select(f => f.Archivo).ToList();
+    //         List<string> rutas = await Imagenes.SubirFotos(archivos);
+
+    //         VehiculoDTO vehiculo = new VehiculoDTO
+    //         {
+    //             Precio = precio!.Value,
+    //             Km = km!.Value,
+    //             Anio = anio!.Value,
+    //             CajaCambios = cajaCambios,
+    //             Motorizacion = motorizacion,
+    //             Descripcion = descripcion,
+    //             Latitud = Math.Round((decimal)latitud!.Value, 6),
+    //             Longitud = Math.Round((decimal)longitud!.Value, 6),
+    //             Fotografia = rutas,
+    //             Vendedor = cliente,
+    //             Modelo = new ModeloDTO
+    //             {
+    //                 IdModelo = 1,
+    //                 Modelo = modelo.Trim(),
+    //                 Marca = new MarcaDTO { IdMarca = 1, NombreMarca = marca.Trim() }
+    //             }
+    //         };
+
+    //         await Vehiculos.RegistrarVehiculo(vehiculo);
+    //         Navegacion.NavigateTo("mis-vehiculos");
+    //     }
+    //     catch (Exception ex)
+    //     {
+    //         error = ex.Message;
+    //     }
+    //     finally
+    //     {
+    //         publicando = false;
+    //     }
+    // }
+
+    private async Task Guardar()
     {
-        if (!Validar())
+        if(!Validar())
         {
             return;
         }
         publicando = true;
         try
         {
-            ClienteDTO? cliente = await Clientes.ObtenerPorId(Sesion.Usuario!.IdUsuario);
-            if (cliente == null)
+            List<string> rutas = new List<string>(fotosActuales);
+            if (fotos.Any())
             {
-                error = "No se pudieron obtener tus datos, intentalo nuevamente";
-                return;
+                List<FileResult> archivos = fotos.Select(f => f.Archivo).ToList();
+                rutas.AddRange(await Imagenes.SubirFotos(archivos));
             }
-            cliente.Contrasena = null;
 
-            List<FileResult> archivos = fotos.Select(f => f.Archivo).ToList();
-            List<string> rutas = await Imagenes.SubirFotos(archivos);
+            vehiculoActual!.Precio = precio!.Value;
+            vehiculoActual.Km = km!.Value;
+            vehiculoActual.Anio = anio!.Value;
+            vehiculoActual.CajaCambios = cajaCambios;
+            vehiculoActual.Motorizacion = motorizacion;
+            vehiculoActual.Descripcion = descripcion;
+            vehiculoActual.Latitud = Math.Round((decimal)latitud!.Value, 6);
+            vehiculoActual.Longitud = Math.Round((decimal)longitud!.Value, 6);
+            vehiculoActual.Modelo!.Modelo = modelo.Trim();
+            vehiculoActual.Modelo!.Marca!.NombreMarca = marca.Trim();
+            vehiculoActual.Fotografia = rutas;
+            vehiculoActual.Vendedor!.Contrasena = null;
 
-            VehiculoDTO vehiculo = new VehiculoDTO
-            {
-                Precio = precio!.Value,
-                Km = km!.Value,
-                Anio = anio!.Value,
-                CajaCambios = cajaCambios,
-                Motorizacion = motorizacion,
-                Descripcion = descripcion,
-                Latitud = Math.Round((decimal)latitud!.Value, 6),
-                Longitud = Math.Round((decimal)longitud!.Value, 6),
-                Fotografia = rutas,
-                Vendedor = cliente,
-                Modelo = new ModeloDTO
-                {
-                    IdModelo = 1,
-                    Modelo = modelo.Trim(),
-                    Marca = new MarcaDTO { IdMarca = 1, NombreMarca = marca.Trim() }
-                }
-            };
-
-            await Vehiculos.RegistrarVehiculo(vehiculo);
-            Navegacion.NavigateTo("mis-vehiculos");
+            await Vehiculos.ModificarVehiculo(vehiculoActual);
+            Navegacion.NavigateTo("mis-vehiculos?guardado=true");
         }
-        catch (Exception ex)
+        catch(Exception ex)
         {
             error = ex.Message;
         }
@@ -331,6 +375,7 @@
         {
             publicando = false;
         }
+
     }
 
     private async Task SacarFoto()

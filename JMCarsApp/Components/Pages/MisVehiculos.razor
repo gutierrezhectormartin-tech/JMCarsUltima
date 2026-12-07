@@ -100,6 +100,12 @@
                             <i class="bi bi-toggle-off"></i> Activar
                         </button>
                     }
+                    @if(v.IdEstadoPublicacion != 5 && v.IdEstadoPublicacion != 6)
+                    {
+                        <a href="vehiculo/editar/@v.IdVehiculo" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-pencil-square"></i> Editar
+                        </a>
+                    }
                     <a href="consultas/vehiculo/@v.IdVehiculo" class="btn btn-outline-info btn-sm">
                         <i class="bi bi-chat-dots"></i> Consultas
                     </a>
@@ -153,6 +159,8 @@
     private string buscarAplicado = "";
     private int cantidadVisible = TamanoPagina;
     private string? mensaje;
+    [SupplyParameterFromQuery(Name = "guardado")]
+    public bool Guardado { get; set; }
     private bool cargando = true;
     private bool consultado;
     private string? error;
@@ -229,6 +237,12 @@
         {
             Navegacion.NavigateTo("login");
             return;
+        }
+
+        if(Guardado)
+        {
+            mensaje = "Cambios guardados";
+            _ = OcultarAvisosLuego();
         }
         try
         {
