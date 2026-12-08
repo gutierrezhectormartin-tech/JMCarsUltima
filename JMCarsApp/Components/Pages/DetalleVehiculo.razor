@@ -29,7 +29,7 @@ else
             <h2 class="h4 mb-0">@vehiculo.Modelo?.Marca?.NombreMarca @vehiculo.Modelo?.Modelo </h2>
             <p class="text-muted mb-0">Publicacion #@vehiculo.IdVehiculo</p>
         </div>
-        <a class="btn btn-outline-secondary" href=""><i class="bi bi-arrow-left"></i> Volver</a>
+        <a class="btn btn-outline-secondary" href="@RutaVolver"><i class="bi bi-arrow-left"></i> Volver</a>
     </div>
 
 
@@ -110,7 +110,7 @@ else
     <div class="card-header bg-light fw-bold">
         <i class="bi bi-card-list"></i> Ficha Tecnica
     </div>
-    <ul class="list-grouplist-group-flush">
+    <ul class="list-group list-group-flush">
         <li class="list-group-item d-flex justify-content-between">
             <span class="text-muted">Marca:</span>
             <strong>@vehiculo.Modelo?.Marca?.NombreMarca</strong>
@@ -152,7 +152,7 @@ else
     <div class="card-header bg-info text-white fw-bold">
         <i class="bi bi-person-badge"></i> Informacion del vendedor
     </div>
-    <div class="vard-body">
+    <div class="card-body">
         <p class="mb-1"><strong>Nombre:</strong> @(vehiculo.Vendedor?.NombreCompleto ?? "No Disponible")</p>
         <p class="mb-1"><strong>Email:</strong> @(vehiculo.Vendedor?.Email ?? "No Disponible")</p>
         <p class="mb-0"><strong>Telefono:</strong> @(vehiculo.Vendedor?.Telefono ?? "No Disponible")</p>
@@ -179,7 +179,8 @@ else
 {
     [Parameter]
     public int Id { get; set; }
-
+    [SupplyParameterFromQuery(Name = "origen")]
+    public string? Origen {get;set;}
     private Dictionary<string, string?> fotos = new();
     private int fotoActual = 0;
     private VehiculoDTO? vehiculo;
@@ -190,6 +191,13 @@ else
     private string? errorChat;
 
     private bool PuedeContactar => Sesion.EsCliente && vehiculo?.Vendedor != null && vehiculo.Vendedor.IdUsuario != Sesion.Usuario!.IdUsuario;
+
+    private string RutaVolver => Origen switch
+    {
+        "buscar" => "buscar",
+        "mis-vehiculos" => "mis-vehiculos",
+        _ => ""
+    };
 
     protected override async Task OnParametersSetAsync()
     {

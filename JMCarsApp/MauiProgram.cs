@@ -19,6 +19,7 @@ namespace JMCarsApp
             builder.Services.AddMauiBlazorWebView();
             builder.Services.AddScoped<UsuarioService>();
             builder.Services.AddScoped<VehiculoService>();
+            builder.Services.AddSingleton<EstadoPantallasService>();
             builder.Services.AddScoped<EstadisticasService>();
             builder.Services.AddScoped<ClienteService>();
             builder.Services.AddScoped<EscribanoService>();

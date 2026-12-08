@@ -5,6 +5,7 @@
 @inject VehiculoService ServicioVehiculos
 @inject ImagenService ServicioImagenes
 @inject SessionService Sesion
+@inject EstadoPantallasService Memoria
 
 <PageTitle>JMCars</PageTitle>
 
@@ -19,6 +20,10 @@
         <i class="bi bi-plus-circle"></i> Publicar Vehiculo
     </a>
 }
+
+<a class="btn btn-outline-primary w-100 mb-4" href="buscar">
+    <i class="bi bi-geo-alt"></i> Buscar cerca de mi
+</a>
 
 @if(conteos != null)
 {
@@ -190,6 +195,11 @@
 
     protected override async Task OnInitializedAsync()
     {
+        idMarca = Memoria.Home.IdMarca;
+        idModelo = Memoria.Home.IdModelo;
+        anio = Memoria.Home.Anio;
+        ordenPrecio = Memoria.Home.OrdenPrecio;
+
         try
         {
             conteos = await ServicioEstadisticas.ObtenerConteos();
@@ -207,7 +217,17 @@
             filtros = new FiltrosVehiculoDTO();
         }
 
-        await CargarPagina();
+        int paginasGuardadas = Math.Max(Memoria.Home.Pagina, 1);
+        for(int p = 1; p <= paginasGuardadas; p++)
+        {
+            pagina = p;
+            await CargarPagina();
+            if(!hayMas)
+            {
+                break;
+            }
+        }
+
     }
 
     private async Task CargarPagina()
@@ -253,7 +273,17 @@
     private async Task CargarMas()
     {
         pagina++;
+        GuardarEstado();
         await CargarPagina();
+    }
+
+    private void GuardarEstado()
+    {
+        Memoria.Home.IdMarca = idMarca;
+        Memoria.Home.IdModelo = idModelo;
+        Memoria.Home.Anio = anio;
+        Memoria.Home.OrdenPrecio = ordenPrecio;
+        Memoria.Home.Pagina = pagina;
     }
 
     private void AlCambiarMarca()
@@ -264,6 +294,7 @@
     private async Task AplicarFiltros()
     {
         pagina = 1;
+        GuardarEstado();
         todos = new();
         total = 0;
         hayMas = false;

@@ -1,0 +1,202 @@
+﻿@page "/buscar"
+@using JMCarsApp.DTOs
+@using JMCarsApp.Services
+@using Microsoft.Maui.Devices.Sensors
+@inject VehiculoService Vehiculos
+@inject IJSRuntime JS
+@inject EstadoPantallasService Estado
+
+<PageTitle>Buscar Vehiculos cerca de mi</PageTitle>
+
+<div class="row justify-content-center mt-4">
+    <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+        @if(!string.IsNullOrEmpty(error))
+        {
+            <div class="alert alert-danger">@error</div>
+        }
+        <div class="card card-body p-4 mb-4">
+            <div class="text-center mb-4">
+                <i class="bi bi-geo-alt" style="font-size: 3rem; color: var(--jm-azul);"></i>
+                <h2 class="mt-2 mb-1">Buscar cerca de mi</h2>
+                <div class="text-muted small">Indica en que radio queres buscar</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Tu ubicacion</label>
+                <button type="button" class="btn btn-outline-primary w-100" @onclick="ObtenerUbicacion" disabled="@obteniendoUbicacion">
+                    <i class="bi bi-geo-alt"></i> @(obteniendoUbicacion ? "Obteniendo..." : "Usar mi ubicacion actual")
+                </button>
+                @if(latitud != null && longitud != null)
+                {
+                    <div class="text-success small mt-2">
+                        <i class="bi bi-check-circle"></i> Ubicacion obtenida: @latitud.Value.ToString("F5"), @longitud.Value.ToString("F5")
+                    </div>
+                }
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Radio de busqueda (Km)</label>
+                <input type="number" class="form-control" min="1" max="100" @bind="radioKM" />
+            </div>
+            <button type="button" class="btn btn-primary w-100" @onclick="Buscar" disabled="@buscando">
+                @(buscando ? "Buscando..." : "Buscar vehiculos")
+            </button>
+        </div>
+
+        @if(latitud != null && longitud != null)
+        {
+            <div id="mapa-busqueda" style="height: 350px; width: 100%;" class="rounded mb-3"></div>
+        }
+
+        @if(consultado)
+        {
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i>
+                @(resultados.Count == 0 ? "No se encontraron vehiculos en este radio" : $"Se encontraron {resultados.Count} vehiculos" )
+            </div>
+        }
+    </div>
+
+</div>
+
+@code
+{
+    private double? latitud;
+    private double? longitud;
+    private int radioKM = 5;
+    private bool obteniendoUbicacion;
+    private bool buscando;
+    private bool consultado;
+    private string? error;
+    private bool mapaPendiente;
+    private List<VehiculoDTO> resultados = new();
+
+    protected override void OnInitialized()
+    {
+        EstadoBusqueda guardado = Estado.Busqueda;
+        latitud = guardado.Latitud;
+        longitud = guardado.Longitud;
+        radioKM = guardado.RadioKM;
+        resultados = guardado.Resultados;
+        consultado = guardado.Consultado;
+        mapaPendiente = latitud != null && longitud != null;
+    }
+
+    private void GuardarEstado()
+    {
+        Estado.Busqueda.Latitud = latitud;
+        Estado.Busqueda.Longitud = longitud;
+        Estado.Busqueda.RadioKM = radioKM;
+        Estado.Busqueda.Consultado = consultado;
+        Estado.Busqueda.Resultados = resultados;
+    }
+
+    private async Task DibujarVehiculos()
+    {
+        var datos = resultados
+        .Where(v => v.Latitud.HasValue && v.Longitud.HasValue)
+        .Select(v => new
+        {
+            id = v.IdVehiculo,
+            lat = (double)v.Latitud!.Value,
+            lon = (double)v.Longitud!.Value,
+            marca = v.Modelo?.Marca?.NombreMarca ?? "",
+            modelo = v.Modelo?.Modelo ?? "",
+            anio = v.Anio,
+            precio = v.Precio,
+            km = v.Km
+        }).ToList();
+
+        await JS.InvokeVoidAsync("mapaBusqueda.agregarVehiculos", datos);
+    }
+    private async Task ObtenerUbicacion()
+    {
+        error = null;
+        obteniendoUbicacion = true;
+        try
+        {
+            var pedido = new GeolocationRequest(GeolocationAccuracy.Medium, TimeSpan.FromSeconds(10));
+            var ubicacion = await Geolocation.Default.GetLocationAsync(pedido);
+
+            if(ubicacion == null)
+            {
+                error = "No se pudo obtener la ubicacion. Intente nuevamente";
+            }
+            else
+            {
+                latitud = ubicacion.Latitude;
+                longitud = ubicacion.Longitude;
+                mapaPendiente = true;
+                consultado = false;
+                resultados = new();
+                GuardarEstado();
+            }
+        }
+        catch(FeatureNotEnabledException)
+        {
+            error = "El GPS esta desactivado. Activelo e intentelo nuevamente";
+        }
+        catch(PermissionException)
+        {
+            error = "No hay permiso para utilizar su ubicacion. Habilitelo e intente nuevamente";
+        }
+        catch(Exception)
+        {
+            error = "No se pudo obtener ubicacion del dispositivo";
+        }
+        finally
+        {
+            obteniendoUbicacion = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if(mapaPendiente && latitud != null && longitud != null)
+        {
+            mapaPendiente = false;
+            try
+            {
+                await JS.InvokeVoidAsync("mapaBusqueda.mostrar", "mapa-busqueda", latitud.Value, longitud.Value, radioKM);
+                if(consultado)
+                {
+                    await DibujarVehiculos();
+                }
+            }
+            catch(Exception)
+            {
+            }
+        }
+    }
+
+    private async Task Buscar()
+    {
+        error = null;
+        consultado = false;
+
+        if(latitud == null || longitud == null)
+        {
+            error = "Primero obtene tu ubicacion";
+            return;
+        }
+        if(radioKM < 1 || radioKM > 100)
+        {
+            error = "El readio debe estar entre 1 y 100 km";
+            return;
+        }
+        buscando = true;
+        try
+        {
+            resultados = await Vehiculos.BuscarGeneral((decimal)latitud.Value, (decimal)longitud.Value, radioKM);
+            consultado = true;
+            GuardarEstado();
+            await DibujarVehiculos();
+        }
+        catch(Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            buscando = false;
+        }
+    }
+}

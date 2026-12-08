@@ -5,6 +5,7 @@
 @inject VehiculoService Vehiculos
 @inject ImagenService Imagenes
 @inject NavigationManager Navegacion
+@inject EstadoPantallasService Memoria
 
 <PageTitle>Mis Vehiculos</PageTitle>
 
@@ -67,7 +68,7 @@
             string? ruta = v.Fotografia?.FirstOrDefault()?.Replace("\\", "/");
 
             <div class="card mb-2">
-                <a href="vehiculo/@v.IdVehiculo" class="d-block text-decoration-none text-reset">
+                <a href="vehiculo/@(v.IdVehiculo)?origen=mis-vehiculos" class="d-block text-decoration-none text-reset">
                     <div class="d-flex">
                         @if (ruta != null && fotos.TryGetValue(ruta, out string? uri) && uri != null)
                         {
@@ -136,7 +137,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" @onclick="CancelarConfirmacion">Cancelar</button>
-                        <buttton typeof="button" class="btn btn-primary" @onclick="ConfirmarCambioEstado" disabled="@procesando">
+                        <buttton type="button" class="btn btn-primary" @onclick="ConfirmarCambioEstado" disabled="@procesando">
                             @(procesando ? "Procesando..." : "Confirmar")
                         </buttton>
                     </div>
@@ -161,6 +162,8 @@
     private string? mensaje;
     [SupplyParameterFromQuery(Name = "guardado")]
     public bool Guardado { get; set; }
+    [SupplyParameterFromQuery(Name = "publicado")]
+    public bool Publicado { get; set; }
     private bool cargando = true;
     private bool consultado;
     private string? error;
@@ -184,6 +187,13 @@
     private void CancelarConfirmacion()
     {
         vehiculoAConfirmar = null;
+    }
+
+    private void GuardarEstado()
+    {
+        Memoria.MisVehiculos.Estado = estadoAplicado;
+        Memoria.MisVehiculos.Buscar = buscarAplicado;
+        Memoria.MisVehiculos.CantidadVisible = cantidadVisible;
     }
 
     private async Task ConfirmarCambioEstado()
@@ -238,16 +248,21 @@
             Navegacion.NavigateTo("login");
             return;
         }
+        estadoAplicado = Memoria.MisVehiculos.Estado;
+        buscarAplicado = Memoria.MisVehiculos.Buscar;
+        estado = estadoAplicado;
+        buscar = buscarAplicado;
 
-        if(Guardado)
+        if(Guardado || Publicado)
         {
-            mensaje = "Cambios guardados";
+            mensaje = Publicado ? "Publicacion enviada. Quedara visible cuando sea aprobada." : "Cambios guardados";
             _ = OcultarAvisosLuego();
         }
         try
         {
             todos = await Vehiculos.ListarMisVehiculos(Sesion.Usuario!.IdUsuario.ToString());
             AplicarFiltros();
+            cantidadVisible = Math.Max(Memoria.MisVehiculos.CantidadVisible, TamanoPagina);
             cargando = false;
             consultado = true;
             StateHasChanged();
@@ -288,6 +303,7 @@
         estadoAplicado = estado;
         buscarAplicado = buscar;
         AplicarFiltros();
+        GuardarEstado();
         await CargarFotos();
     }
 
@@ -301,6 +317,7 @@
     private async Task CargarMas()
     {
         cantidadVisible += TamanoPagina;
+        GuardarEstado();
         await CargarFotos();
     }
 
