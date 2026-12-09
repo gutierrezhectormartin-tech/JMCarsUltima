@@ -46,7 +46,7 @@ namespace Logica
                 throw new Exception("El vehículo no puede ser nulo.");
             }
             pVehiculo.Validar();
-
+            ValidarFotografias(pVehiculo);
             try
             {
                 _persistenciaVehiculo.Registrar(pVehiculo);
@@ -129,6 +129,7 @@ namespace Logica
             }
 
             pVehiculo.Validar();
+            ValidarFotografias(pVehiculo);
 
             Vehiculo vehiculoActual = _persistenciaVehiculo.DetalleVehiculo(pVehiculo.IdVehiculo);
 
@@ -205,6 +206,14 @@ namespace Logica
             }
 
             _persistenciaVehiculo.CambiarEstado(pIdVehiculo, pIdEstado);
+        }
+
+        private void ValidarFotografias(Vehiculo pVehiculo)
+        {
+            if(pVehiculo.Fotografia == null || pVehiculo.Fotografia.Count == 0)
+            {
+                throw new Exception("El vehiculo debe tener al menos una fotografia");
+            }
         }
     }
 }

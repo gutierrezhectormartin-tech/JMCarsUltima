@@ -17,6 +17,7 @@ builder.Services.AddScoped<EscribanoService>();
 builder.Services.AddScoped<ChatService>();
 builder.Services.AddScoped<SolicitudNotarialService>();
 builder.Services.AddScoped<EstadisticasService>();
+builder.Services.AddScoped<ImagenService>();
 
 
 builder.Services.AddSession();

@@ -2,13 +2,13 @@
 
 @foreach (var v in Model)
 {
-    string? fotoV = (v.Fotografia != null && v.Fotografia.Any()) ? "/" + v.Fotografia.First().Replace("\\", "/") : null;
+    string? fotoV = (v.Fotografia != null && v.Fotografia.Any()) ? Imagenes.Url(v.Fotografia.First()) : null;
     
     <div class="col">
         <div class="card vehiculo-card vehiculo-card-compacta h-100">
             @if(fotoV != null)
             {
-                <img class="vehiculo_foto" src="@fotoV" alt="@v.Modelo.Marca.NombreMarca @v.Modelo.Modelo"/>
+                <img class="vehiculo-foto" src="@fotoV" alt="@v.Modelo.Marca.NombreMarca @v.Modelo.Modelo"/>
             }
             else
             {

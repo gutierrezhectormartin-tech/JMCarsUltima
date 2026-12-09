@@ -81,7 +81,7 @@
                     @for (int i = 0; i < Model.Fotografia.Count; i++)
                     {
                         <div class="text-center">
-                            <img src="/@Model.Fotografia[i]" alt="Foto del vehículo" class="img-thumbnail" style="height: 120px; object-fit: contain;" />
+                            <img src="@Imagenes.Url(Model.Fotografia[i])" alt="Foto del vehículo" class="img-thumbnail" style="height: 120px; object-fit: contain;" />
                             <div class="form-check d-flex justify-content-center gap-2 mt-1">
                                 <input class="form-check-input" type="checkbox" name="fotosExistentes" value="@Model.Fotografia[i]" id="foto-@i" checked />
                                 <label class="form-check-label small" for="foto-@i">Mantener</label>
@@ -94,7 +94,7 @@
 
         <div class="mb-3">
             <label class="form-label fw-semibold">Agregar fotos nuevas</label>
-            <input type="file" name="fotoInput" class="form-control" accept="image/*" multiple />
+            <input type="file" name="fotoInput" class="form-control" accept=".jpg, .jpeg, .png" multiple />
             <div class="form-text">Opcional. Se suman a las fotos que dejes marcadas arriba.</div>
         </div>
 

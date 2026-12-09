@@ -1,8 +1,6 @@
 ﻿using JMCarsWeb.Services;
 using Microsoft.AspNetCore.Mvc;
 using JMCarsWeb.DTOs;
-using System.Security.Cryptography.X509Certificates;
-using ImageMagick;
 using JMCarsWeb.ViewModels;
 using X.PagedList;
 using X.PagedList.Extensions;
@@ -13,10 +11,12 @@ namespace JMCarsWeb.Controllers
     public class VehiculoController : Controller
     {
         private readonly VehiculoService _vehiculoService;
+        private readonly ImagenService _imagenService;
 
-        public VehiculoController(VehiculoService vehiculoService)
+        public VehiculoController(VehiculoService vehiculoService, ImagenService imagenService)
         {
             _vehiculoService = vehiculoService;
+            _imagenService = imagenService;
         }
 
         public async Task<IActionResult> Listar()
@@ -147,7 +147,7 @@ namespace JMCarsWeb.Controllers
 
             try
             {
-                vehiculo.Fotografia = await GuardarFotos(fotoInput);
+                vehiculo.Fotografia = await _imagenService.Subir(fotoInput);
 
                 vehiculo.Vendedor = new ClienteDTO
                 {
@@ -286,7 +286,7 @@ namespace JMCarsWeb.Controllers
 
                 if (fotoInput != null && fotoInput.Any(f => f.Length > 0))
                 {
-                    fotosFinal.AddRange(await GuardarFotos(fotoInput));
+                    fotosFinal.AddRange(await _imagenService.Subir(fotoInput));
                 }
 
                 if (fotosFinal.Count == 0)
@@ -477,35 +477,7 @@ namespace JMCarsWeb.Controllers
             }
         }
 
-        private async Task<List<string>> GuardarFotos(List<IFormFile> fotoInput)
-        {
-            string rutaCarpeta = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images");
-
-            if (!Directory.Exists(rutaCarpeta))
-            {
-                Directory.CreateDirectory(rutaCarpeta);
-            }
-
-            var rutasGuardadas = new List<string>();
-            foreach (var archivo in fotoInput.Where(f => f.Length > 0))
-            {
-                string nombreArchivo = $"{Guid.NewGuid():N}.png";
-                string rutaCompleta = Path.Combine(rutaCarpeta, nombreArchivo);
-
-                using (var streamOrigen = archivo.OpenReadStream())
-                using (var imagen = new MagickImage(streamOrigen))
-                {
-                    imagen.Format = MagickFormat.Png;
-                    await imagen.WriteAsync(rutaCompleta);
-                }
-
-                rutasGuardadas.Add("images/" + nombreArchivo);
-            }
-
-            return rutasGuardadas;
-        }
-
-        private IActionResult VolverAMisVehiculos(string? returnUrl)
+       private IActionResult VolverAMisVehiculos(string? returnUrl)
         {
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             {

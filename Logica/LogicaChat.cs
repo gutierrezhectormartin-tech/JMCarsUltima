@@ -41,6 +41,11 @@ namespace Logica
 
         public void EnviarMensaje(int pIdChat, int pIdEmisor, string pContenido)
         {
+            if(string.IsNullOrEmpty(pContenido))
+            {
+                throw new Exception("El mensaje no puede estar vacio");
+            }
+
             _persistenciaChat.EnviarMensaje(pIdChat, pIdEmisor, pContenido);
             try
             {

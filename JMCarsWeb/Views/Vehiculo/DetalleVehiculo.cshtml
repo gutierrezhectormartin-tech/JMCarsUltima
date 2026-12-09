@@ -74,7 +74,7 @@
                                     {
                                         <div class="carousel-item @(i == 0 ? "active" : "")">
                                             <div class="d-flex align-items-center justify-content-center" style="height: 400px;">
-                                                <img src="/@Model.Fotografia[i]"
+                                                <img src="@Imagenes.Url(Model.Fotografia[i])"
                                                      alt="Foto @(i + 1) de @Model.Modelo?.Modelo"
                                                      style="max-height: 100%; max-width: 100%; object-fit: contain;" />
                                             </div>
@@ -93,7 +93,7 @@
                         }
                         else if (Model.Fotografia != null && Model.Fotografia.Any())
                         {
-                            <img src="/@Model.Fotografia.FirstOrDefault()"
+                            <img src="@Imagenes.Url(Model.Fotografia.First())"
                                  alt="Foto @Model.Modelo?.Modelo"
                                  class="img-fluid rounded max-vh-50"
                                  style="max-height: 400px; object-fit: contain;" />

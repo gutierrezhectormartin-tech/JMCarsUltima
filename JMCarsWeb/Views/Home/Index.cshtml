@@ -90,12 +90,11 @@
                     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
                         @foreach (var d in destacados.Skip(s * porSlide).Take(porSlide))
                         {
-                            string foto = d.Fotografia.First().Replace("\\", "/");
 
                             <div class="col">
                                 <div class="card vehiculo-card vehiculo-card-destacada h-100">
                                     <span class="etiqueta-destacado">Destacado</span>
-                                    <img class="vehiculo-foto" src="/@foto" alt="@d.Modelo.Marca.NombreMarca @d.Modelo.Modelo" />
+                                    <img class="vehiculo-foto" src="@Imagenes.Url(d.Fotografia.First())" alt="@d.Modelo.Marca.NombreMarca @d.Modelo.Modelo" />
                                     <div class="card-body pb-2">
                                         <h3 class="h6 mb-1">@d.Modelo.Marca.NombreMarca @d.Modelo.Modelo</h3>
                                         <div class="vehiculo-datos mb-2">@d.Anio · @d.Km.ToString("N0") km · @d.CajaCambios</div>
