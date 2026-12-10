@@ -326,7 +326,7 @@ namespace JMCarsWeb.Controllers
                     return VolverAMisVehiculos(returnUrl);
                 }
 
-                if (vehiculo.IdEstadoPublicacion != 1 && vehiculo.IdEstadoPublicacion != 2)
+                if (vehiculo.IdEstadoPublicacion != 2)
                 {
                     TempData["Error"] = "Solo se pueden inactivar publicaciones pendientes o aprobadas.";
                     return VolverAMisVehiculos(returnUrl);

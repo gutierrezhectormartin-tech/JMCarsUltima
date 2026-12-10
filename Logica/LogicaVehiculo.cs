@@ -194,6 +194,14 @@ namespace Logica
 
         public void CambiarEstado(int pIdVehiculo, int pIdEstado, int pIdRol)
         {
+            if(pIdEstado == 4)
+            {
+                Vehiculo vehiculoActual = _persistenciaVehiculo.DetalleVehiculo(pIdVehiculo);
+                if(vehiculoActual != null && vehiculoActual.IdEstadoPublicacion == 1)
+                {
+                    throw new Exception("Una publicacion pendiente de aprobacion no se puede inactivar.");
+                }
+            }
             if(pIdEstado == 3 || pIdEstado == 4)
             {
                 List<SolicituNotarial> solicitudes = _logicaSolicitudNotarial.ListarPorVehiculo(pIdVehiculo);

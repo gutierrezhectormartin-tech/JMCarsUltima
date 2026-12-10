@@ -188,7 +188,7 @@
             resultados = await Vehiculos.BuscarGeneral((decimal)latitud.Value, (decimal)longitud.Value, radioKM);
             consultado = true;
             GuardarEstado();
-            await DibujarVehiculos();
+            mapaPendiente = true;
         }
         catch(Exception ex)
         {

@@ -148,7 +148,7 @@
                                     }
 
 
-                                    @if (vehiculo.IdEstadoPublicacion == 1 || vehiculo.IdEstadoPublicacion == 2)
+                                    @if (vehiculo.IdEstadoPublicacion == 2)
                                     {
                                         <form asp-controller="Vehiculo" asp-action="Inactivar" asp-route-id="@vehiculo.IdVehiculo" method="post" class="d-inline">
                                             @Html.AntiForgeryToken()
