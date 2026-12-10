@@ -7,6 +7,14 @@ namespace JMCarsApp.Services
         public EstadoBusqueda Busqueda { get; } = new();
         public EstadoMisVehiculos MisVehiculos { get; } = new();
         public EstadoHome Home { get; } = new();
+        public EstadoSolicitudesEscribano SolicitudesEscribano { get; } = new();
+    }
+
+    public class EstadoSolicitudesEscribano
+    {
+        public int? Estado { get; set; }
+        public string Buscar { get; set; } = "";
+        public int CantidadVisible { get; set; } = 10;
     }
 
     public class EstadoBusqueda

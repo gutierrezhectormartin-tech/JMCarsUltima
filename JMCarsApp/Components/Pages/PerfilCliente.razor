@@ -119,6 +119,15 @@
         finally
         {
             guardando = false;
+            _ = OcultarAvisosLuego();
         }
+    }
+
+    private async Task OcultarAvisosLuego()
+    {
+        await Task.Delay(4000);
+        mensaje = null;
+        error = null;
+        StateHasChanged();
     }
 }

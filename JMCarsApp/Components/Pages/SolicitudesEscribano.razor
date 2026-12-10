@@ -4,27 +4,26 @@
 @inject SolicitudNotarialService ServicioSolicitud
 @inject SessionService Sesion
 @inject NavigationManager Navegacion
+@inject EstadoPantallasService Memoria
 
 <PageTitle>Solicitudes recibidas</PageTitle>
 
-<div class="mb-3">
-    <h2 class="mb-1">Solicitudes recibidas</h2>
-    <div class="text-muted small">Solicitudes de compraventa asignadas</div>
-</div>
+<div class="mt-3">
+    <div class="mb-3">
+        <h4 class="mb-0">Solicitudes recibidas</h4>
+        <div class="text-muted small">Solicitudes de compraventa asignadas</div>
+    </div>
 
-@if (!string.IsNullOrEmpty(mensaje))
-{
-    <div class="alert alert-success">@mensaje</div>
-}
-@if (!string.IsNullOrEmpty(error))
-{
-    <div class="alert alert-danger">@error</div>
-}
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-danger">@error</div>
+    }
 
-<div class="card card-body mb-3">
-    <input type="text" class="form-control mb-2" placeholder="Vehículo, cliente o email"
-           @bind="buscar" @bind:event="oninput" />
-    <div class="d-flex gap-2">
+    <div class="mb-2">
+        <input type="text" class="form-control" placeholder="Vehículo, cliente o email" enterkeyhint="search" @bind="buscar" @bind:event="oninput" />
+    </div>
+
+    <div class="mb-2">
         <select class="form-select" @bind="estado">
             <option value="">Todos los estados</option>
             <option value="1">Pendiente</option>
@@ -32,166 +31,76 @@
             <option value="3">Rechazada</option>
             <option value="4">Finalizada</option>
         </select>
-        <button class="btn btn-outline-secondary" @onclick="LimpiarFiltros">Limpiar</button>
     </div>
+    <div class="d-flex gap-2 mb-3">
+        <button type="button" class="btn btn-primary" @onclick="Filtrar" disabled="@cargando">Filtrar</button>
+        <button type="button" class="btn btn-outline-secondary" @onclick="Limpiar" disabled="@cargando">Limpiar</button>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-muted">Cargando solicitudes...</div>
+    }
+    else if (consultado && !filtradas.Any())
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i>
+            @(HayFiltros ? "No hay solicitudes con estos filtros" : "Todavía no recibiste solicitudes")
+        </div>
+    }
+    else
+    {
+        <div class="text-muted small mb-2">Mostrando @Visibles.Count() de @filtradas.Count</div>
+        @foreach (SolicitudEscribanoDTO item in Visibles)
+        {
+            SolicitudNotarialDTO s = item.Solicitud;
+            var est = DatosEstado(s.EstadoSolicitud);
+            CompraVentaDTO? compraVenta = compraVentaPorSolicitud.GetValueOrDefault(s.IdSolicitud);
+
+            <div class="card mb-2">
+                <a href="solicitud/escribano/@s.IdSolicitud" class="d-block text-decoration-none text-reset">
+                    <div class="p-2">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <strong>@s.Vehiculo?.Modelo?.Marca?.NombreMarca @s.Vehiculo?.Modelo?.Modelo @s.Vehiculo?.Anio</strong>
+                            <span class="badge @est.Clase"><i class="bi @est.Icono"></i> @est.Texto</span>
+                        </div>
+                        <div class="text-muted small"><i class="bi bi-person me-1"></i>Cliente: @s.Cliente?.NombreCompleto</div>
+                        <div class="text-muted small"><i class="bi bi-shop me-1"></i>Vendedor: @s.Vehiculo?.Vendedor?.NombreCompleto</div>
+                        <div class="text-muted small"><i class="bi bi-calendar me-1"></i>@s.FechaSolicitud.ToString("dd/MM/yyyy HH:mm")</div>
+                        @if (compraVenta != null && compraVenta.EstadoCompraVenta == 1)
+                        {
+                            <span class="badge bg-info text-dark mt-1"><i class="bi bi-hourglass-split"></i> Compraventa en proceso</span>
+                        }
+                    </div>
+                </a>
+            </div>
+        }
+        @if (HayMas)
+        {
+            <div class="d-grid mt-3 mb-4">
+                <button type="button" class="btn btn-outline-primary" @onclick="CargarMas">Cargar más...</button>
+            </div>
+        }
+    }
 </div>
 
-@if (cargando)
-{
-    <div class="text-center text-muted my-5">Cargando solicitudes...</div>
-}
-else if (Filtradas.Count == 0)
-{
-    <div class="card card-body p-5 text-center">
-        <i class="bi bi-inbox text-muted" style="font-size: 2.5rem;"></i>
-        @if (HayFiltros)
-        {
-            <h5 class="mt-3">No hay solicitudes con estos filtros</h5>
-            <p class="text-muted mb-0">Probá con otra combinación o limpiá los filtros.</p>
-        }
-        else
-        {
-            <h5 class="mt-3">Todavía no recibiste solicitudes</h5>
-            <p class="text-muted mb-0">Cuando un cliente te seleccione, vas a ver su solicitud acá.</p>
-        }
-    </div>
-}
-else
-{
-    <div class="text-muted small mb-2">@Filtradas.Count resultado(s)</div>
-
-    @foreach (var item in Filtradas)
-    {
-        var solicitud = item.Solicitud;
-        var vehiculo = solicitud.Vehiculo;
-        CompraVentaDTO? compraVenta = compraVentaPorSolicitud.GetValueOrDefault(solicitud.IdSolicitud);
-
-        <div class="card card-body mb-3">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <div class="fw-bold" style="color: var(--jm-azul);">
-                        @vehiculo?.Modelo?.Marca?.NombreMarca @vehiculo?.Modelo?.Modelo @vehiculo?.Anio
-                    </div>
-                    <div class="text-muted small">Vendedor: @vehiculo?.Vendedor?.NombreCompleto</div>
-                </div>
-                <span class="badge @ClaseEstadoSolicitud(solicitud.EstadoSolicitud)">@TextoEstadoSolicitud(solicitud.EstadoSolicitud)</span>
-            </div>
-
-            <hr class="my-2" />
-
-            <div class="small">
-                <div><i class="bi bi-person me-1"></i><strong>@solicitud.Cliente?.NombreCompleto</strong></div>
-                <div class="text-muted"><i class="bi bi-envelope me-1"></i>@solicitud.Cliente?.Email</div>
-                @if (solicitud.EstadoSolicitud == 2)
-                {
-                    <div><i class="bi bi-telephone me-1"></i>@solicitud.Cliente?.Telefono</div>
-                }
-                <div class="text-muted"><i class="bi bi-calendar me-1"></i>@solicitud.FechaSolicitud.ToString("dd/MM/yyyy HH:mm")</div>
-            </div>
-
-            @if (solicitud.EstadoSolicitud == 1)
-            {
-                <div class="d-flex gap-2 mt-3">
-                    <button class="btn btn-outline-success flex-fill" disabled="@procesando"
-                            @onclick="() => PedirConfirmacion(TextoAceptar, () => Aceptar(solicitud.IdSolicitud))">
-                        <i class="bi bi-check-circle"></i> Aceptar
-                    </button>
-                    <button class="btn btn-outline-danger flex-fill" disabled="@procesando"
-                            @onclick="() => PedirConfirmacion(TextoRechazar, () => Rechazar(solicitud.IdSolicitud))">
-                        <i class="bi bi-x-circle"></i> Rechazar
-                    </button>
-                </div>
-            }
-
-            @if (compraVenta != null)
-            {
-                <div class="mt-3 pt-2 border-top">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="small text-muted">Compraventa</span>
-                        <span class="badge @ClaseEstadoCompraVenta(compraVenta.EstadoCompraVenta)">@TextoEstadoCompraVenta(compraVenta.EstadoCompraVenta)</span>
-                    </div>
-
-                    @if (compraVenta.EstadoCompraVenta == 1)
-                    {
-                        <div class="d-flex gap-2 mt-2">
-                            <button class="btn btn-outline-success flex-fill" disabled="@procesando"
-                                    @onclick="() => PedirConfirmacion(TextoFinalizarVenta, () => CambiarEstadoCompraVenta(compraVenta.IdCompraVenta, 3))">
-                                <i class="bi bi-check-circle"></i> Finalizar
-                            </button>
-                            <button class="btn btn-outline-danger flex-fill" disabled="@procesando"
-                                    @onclick="() => PedirConfirmacion(TextoRechazarVenta, () => CambiarEstadoCompraVenta(compraVenta.IdCompraVenta, 2))">
-                                <i class="bi bi-x-circle"></i> Rechazar
-                            </button>
-                        </div>
-                    }
-                </div>
-            }
-        </div>
-    }
-}
-
-@if (accionPendiente != null)
-{
-    <div style="position: fixed; inset: 0; z-index: 1050; background-color: rgba(0, 0, 0, 0.5);"
-         class="d-flex align-items-center justify-content-center p-3">
-        <div class="card w-100 shadow" style="max-width: 400px;">
-            <div class="card-header text-white" style="background-color: var(--jm-azul);">
-                <i class="bi bi-question-circle me-2"></i>Confirmá la acción
-            </div>
-            <div class="card-body">@textoConfirmacion</div>
-            <div class="card-footer d-flex justify-content-end gap-2">
-                <button class="btn btn-outline-secondary" @onclick="CancelarConfirmacion">Cancelar</button>
-                <button class="btn btn-primary" disabled="@procesando" @onclick="Confirmar">Confirmar</button>
-            </div>
-        </div>
-    </div>
-}
-
 @code {
-    private const string TextoAceptar = "¿Aceptar esta solicitud? El vehículo va a quedar En Trámite.";
-    private const string TextoRechazar = "¿Rechazar esta solicitud?";
-    private const string TextoFinalizarVenta = "¿Finalizar la compraventa? El vehículo va a pasar a Vendido.";
-    private const string TextoRechazarVenta = "¿Rechazar la compraventa? El vehículo va a volver a estar publicado.";
-
-    private List<SolicitudEscribanoDTO> solicitudes = new List<SolicitudEscribanoDTO>();
-    private Dictionary<int, CompraVentaDTO> compraVentaPorSolicitud = new Dictionary<int, CompraVentaDTO>();
-
-    private string? buscar;
+    private const int TamanoPagina = 10;
+    private List<SolicitudEscribanoDTO> todas = new();
+    private List<SolicitudEscribanoDTO> filtradas = new();
+    private Dictionary<int, CompraVentaDTO> compraVentaPorSolicitud = new();
     private int? estado;
-
+    private string buscar = "";
+    private int? estadoAplicado;
+    private string buscarAplicado = "";
+    private int cantidadVisible = TamanoPagina;
     private bool cargando = true;
-    private bool procesando;
-    private string? mensaje;
+    private bool consultado;
     private string? error;
 
-    private string? textoConfirmacion;
-    private Func<Task>? accionPendiente;
-
-    private bool HayFiltros => estado.HasValue || !string.IsNullOrWhiteSpace(buscar);
-
-    private List<SolicitudEscribanoDTO> Filtradas
-    {
-        get
-        {
-            IEnumerable<SolicitudEscribanoDTO> resultado = solicitudes;
-
-            if (estado.HasValue)
-            {
-                resultado = resultado.Where(s => s.Solicitud.EstadoSolicitud == estado.Value);
-            }
-            if (!string.IsNullOrWhiteSpace(buscar))
-            {
-                string texto = buscar.Trim();
-                resultado = resultado.Where(s =>
-                    (s.Solicitud.Vehiculo?.Modelo?.Marca?.NombreMarca ?? "").Contains(texto, StringComparison.OrdinalIgnoreCase)
-                    || (s.Solicitud.Vehiculo?.Modelo?.Modelo ?? "").Contains(texto, StringComparison.OrdinalIgnoreCase)
-                    || (s.Solicitud.Cliente?.NombreCompleto ?? "").Contains(texto, StringComparison.OrdinalIgnoreCase)
-                    || (s.Solicitud.Cliente?.Email ?? "").Contains(texto, StringComparison.OrdinalIgnoreCase));
-            }
-
-            return resultado.OrderByDescending(s => s.Solicitud.FechaSolicitud).ToList();
-        }
-    }
+    private IEnumerable<SolicitudEscribanoDTO> Visibles => filtradas.Take(cantidadVisible);
+    private bool HayMas => filtradas.Count > cantidadVisible;
+    private bool HayFiltros => estadoAplicado.HasValue || !string.IsNullOrWhiteSpace(buscarAplicado);
 
     protected override async Task OnInitializedAsync()
     {
@@ -200,20 +109,19 @@ else
             Navegacion.NavigateTo("login");
             return;
         }
-
-        await Cargar();
-    }
-
-    private async Task Cargar()
-    {
-        cargando = true;
+        estadoAplicado = Memoria.SolicitudesEscribano.Estado;
+        buscarAplicado = Memoria.SolicitudesEscribano.Buscar;
+        estado = estadoAplicado;
+        buscar = buscarAplicado;
 
         try
         {
             int idEscribano = Sesion.Usuario!.IdUsuario;
-            solicitudes = await ServicioSolicitud.ListarPorEscribano(idEscribano);
+            todas = await ServicioSolicitud.ListarPorEscribano(idEscribano);
             List<CompraVentaDTO> comprasVenta = await ServicioSolicitud.ListarComprasVentaPorEscribano(idEscribano);
             compraVentaPorSolicitud = comprasVenta.ToDictionary(cv => cv.Solicitud.IdSolicitud, cv => cv);
+            AplicarFiltros();
+            cantidadVisible = Math.Max(Memoria.SolicitudesEscribano.CantidadVisible, TamanoPagina);
         }
         catch (Exception ex)
         {
@@ -222,103 +130,64 @@ else
         finally
         {
             cargando = false;
+            consultado = true;
         }
     }
 
-    private void LimpiarFiltros()
+    private void GuardarEstado()
     {
-        buscar = null;
+        Memoria.SolicitudesEscribano.Estado = estadoAplicado;
+        Memoria.SolicitudesEscribano.Buscar = buscarAplicado;
+        Memoria.SolicitudesEscribano.CantidadVisible = cantidadVisible;
+    }
+
+    private void AplicarFiltros()
+    {
+        IEnumerable<SolicitudEscribanoDTO> lista = todas;
+        if (estadoAplicado.HasValue)
+        {
+            lista = lista.Where(s => s.Solicitud.EstadoSolicitud == estadoAplicado.Value);
+        }
+        if (!string.IsNullOrWhiteSpace(buscarAplicado))
+        {
+            string texto = buscarAplicado.Trim();
+
+            lista = lista.Where(s => (s.Solicitud.Vehiculo?.Modelo?.Marca?.NombreMarca ?? "").Contains(texto, StringComparison.OrdinalIgnoreCase)
+            || (s.Solicitud.Vehiculo?.Modelo?.Modelo ?? "").Contains(texto, StringComparison.OrdinalIgnoreCase)
+            || (s.Solicitud.Cliente?.NombreCompleto ?? "").Contains(texto, StringComparison.OrdinalIgnoreCase)
+            || (s.Solicitud.Cliente?.Email ?? "").Contains(texto, StringComparison.OrdinalIgnoreCase));
+        }
+        filtradas = lista.OrderByDescending(s => s.Solicitud.FechaSolicitud).ToList();
+        cantidadVisible = TamanoPagina;
+    }
+
+    private void Filtrar()
+    {
+        estadoAplicado = estado;
+        buscarAplicado = buscar;
+        AplicarFiltros();
+        GuardarEstado();
+    }
+
+    private void Limpiar()
+    {
         estado = null;
+        buscar = "";
+        Filtrar();
     }
 
-    private void PedirConfirmacion(string texto, Func<Task> accion)
+    private void CargarMas()
     {
-        textoConfirmacion = texto;
-        accionPendiente = accion;
+        cantidadVisible += TamanoPagina;
+        GuardarEstado();
     }
 
-    private void CancelarConfirmacion()
+    private static (string Texto, string Clase, string Icono) DatosEstado(int idEstado) => idEstado switch
     {
-        textoConfirmacion = null;
-        accionPendiente = null;
-    }
-
-    private async Task Confirmar()
-    {
-        if (accionPendiente == null)
-        {
-            return;
-        }
-
-        mensaje = null;
-        error = null;
-        procesando = true;
-
-        try
-        {
-            await accionPendiente();
-            await Cargar();
-        }
-        catch (Exception ex)
-        {
-            error = ex.Message;
-        }
-        finally
-        {
-            procesando = false;
-            CancelarConfirmacion();
-        }
-    }
-
-    private async Task Aceptar(int idSolicitud)
-    {
-        await ServicioSolicitud.Aceptar(idSolicitud, Sesion.Usuario!.IdUsuario);
-        mensaje = "Solicitud aceptada correctamente.";
-    }
-
-    private async Task Rechazar(int idSolicitud)
-    {
-        await ServicioSolicitud.Rechazar(idSolicitud, Sesion.Usuario!.IdUsuario);
-        mensaje = "Solicitud rechazada correctamente.";
-    }
-
-    private async Task CambiarEstadoCompraVenta(int idCompraVenta, int nuevoEstado)
-    {
-        await ServicioSolicitud.CambiarEstadoCompraVenta(idCompraVenta, nuevoEstado, Sesion.Usuario!.IdUsuario);
-        mensaje = nuevoEstado == 3 ? "Venta finalizada correctamente." : "Venta rechazada correctamente.";
-    }
-
-    private string TextoEstadoSolicitud(int estadoSolicitud) => estadoSolicitud switch
-    {
-        1 => "Pendiente",
-        2 => "Aceptada",
-        3 => "Rechazada",
-        4 => "Finalizada",
-        _ => "Desconocido"
-    };
-
-    private string ClaseEstadoSolicitud(int estadoSolicitud) => estadoSolicitud switch
-    {
-        1 => "bg-warning text-dark",
-        2 => "bg-success",
-        3 => "bg-danger",
-        4 => "bg-primary",
-        _ => "bg-secondary"
-    };
-
-    private string TextoEstadoCompraVenta(int estadoCompraVenta) => estadoCompraVenta switch
-    {
-        1 => "En proceso",
-        2 => "Rechazada",
-        3 => "Finalizada",
-        _ => "Desconocido"
-    };
-
-    private string ClaseEstadoCompraVenta(int estadoCompraVenta) => estadoCompraVenta switch
-    {
-        1 => "bg-info text-dark",
-        2 => "bg-danger",
-        3 => "bg-primary",
-        _ => "bg-secondary"
+        1 => ("Pendiente", "bg-warning", "bi-clock"),
+        2 => ("Aceptada", "bg-success", "bi-check-circle"),
+        3 => ("Rechazada", "bg-danger", "bi-x-circle"),
+        4 => ("Finalizada", "bg-primary", "bi-bag-check"),
+        _ => ("Desconocido", "bg-light text-dark", "bi-question-circle")
     };
 }

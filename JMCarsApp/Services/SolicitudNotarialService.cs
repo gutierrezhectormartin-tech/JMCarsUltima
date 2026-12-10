@@ -58,6 +58,29 @@ namespace JMCarsApp.Services
             }
         }
 
+        public async Task<SolicitudEscribanoDTO?> ObtenerPorId(int idSolicitud)
+        {
+            try
+            {
+                var respuesta = await _httpClient.GetAsync($"api/solicitudnotarial/{idSolicitud}");
+
+                if (respuesta.IsSuccessStatusCode)
+                {
+                    return await respuesta.Content.ReadFromJsonAsync<SolicitudEscribanoDTO>();
+                }
+                if (respuesta.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    return null;
+                }
+                string error = await ErrorHelper.LeerMensajeError(respuesta, "No se pudo obtener la solicitud");
+                throw new Exception(error);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("No se pudo obtener la solicitud: " + ex.Message);
+            }
+        }
+
         public async Task Aceptar(int idSolicitud, int idEscribano)
         {
             try

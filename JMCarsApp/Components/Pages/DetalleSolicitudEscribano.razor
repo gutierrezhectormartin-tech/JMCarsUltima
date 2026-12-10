@@ -1,0 +1,287 @@
+@page "/solicitud/escribano/{IdSolicitud:int}"
+@using JMCarsApp.DTOs
+@using JMCarsApp.Services
+@inject SolicitudNotarialService ServicioSolicitud
+@inject SessionService Sesion
+@inject NavigationManager Navegacion
+
+<PageTitle>Detalle de la solicitud</PageTitle>
+
+@if (cargando)
+{
+    <div class="text-center text-muted py-5">Cargando...</div>
+}
+else if (solicitud == null)
+{
+    <div class="alert alert-warning text-center">
+        <h4 class="mt-2">Solicitud no encontrada</h4>
+        <p>@(error ?? "La solicitud que estás intentando ver no existe o no te fue asignada")</p>
+        <a class="btn btn-outline-primary" href="solicitudes/escribano">Volver a mis solicitudes</a>
+    </div>
+}
+else
+{
+    var s = solicitud.Solicitud;
+    var v = s.Vehiculo;
+    var est = DatosEstado(s.EstadoSolicitud);
+
+    <div class="d-flex justify-content-between align-items-center mb-3 mt-3">
+        <div>
+            <h2 class="h4 mb-0">@v?.Modelo?.Marca?.NombreMarca @v?.Modelo?.Modelo @v?.Anio</h2>
+            <p class="text-muted mb-0">Solicitud #@s.IdSolicitud</p>
+        </div>
+        <a class="btn btn-outline-secondary" href="solicitudes/escribano"><i class="bi bi-arrow-left"></i> Volver</a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
+    @if (!string.IsNullOrEmpty(mensaje))
+    {
+        <div class="alert alert-success">@mensaje</div>
+    }
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="text-muted small">Estado de la solicitud</span>
+                <span class="badge @est.Clase"><i class="bi @est.Icono"></i> @est.Texto</span>
+            </div>
+            <div class="text-muted small mt-1"><i class="bi bi-calendar me-1"></i>Recibida el @s.FechaSolicitud.ToString("dd/MM/yyyy HH:mm")</div>
+            @if (compraVenta != null)
+            {
+                var estCv = DatosEstadoCompraVenta(compraVenta.EstadoCompraVenta);
+                <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                    <span class="text-muted small">Compraventa</span>
+                    <span class="badge @estCv.Clase"><i class="bi @estCv.Icono"></i> @estCv.Texto</span>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header fw-bold">Vehículo</div>
+        <div class="card-body small">
+            <div class="fw-bold fs-6 mb-1">U$S @v?.Precio.ToString("N0")</div>
+            <div>Año: @v?.Anio - @v?.Km.ToString("N0") Km</div>
+            <div>Caja: @v?.CajaCambios - Motor: @v?.Motorizacion</div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header fw-bold">Cliente (comprador)</div>
+        <div class="card-body small">
+            <div><i class="bi bi-person me-1"></i>@s.Cliente?.NombreCompleto</div>
+            <div class="text-muted"><i class="bi bi-envelope me-1"></i>@s.Cliente?.Email</div>
+            @if (s.EstadoSolicitud == 2)
+            {
+                <div><i class="bi bi-telephone me-1"></i>@s.Cliente?.Telefono</div>
+            }
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header fw-bold">Vendedor</div>
+        <div class="card-body small">
+            <div><i class="bi bi-person me-1"></i>@v?.Vendedor?.NombreCompleto</div>
+            <div class="text-muted"><i class="bi bi-envelope me-1"></i>@v?.Vendedor?.Email</div>
+            @if (s.EstadoSolicitud == 2)
+            {
+                <div><i class="bi bi-telephone me-1"></i>@v?.Vendedor?.Telefono</div>
+            }
+        </div>
+    </div>
+
+    @if (s.EstadoSolicitud == 1)
+    {
+        <div class="d-flex gap-2 mb-4">
+            <button type="button" class="btn btn-outline-success flex-fill" @onclick="() => PedirConfirmacion(Accion.Aceptar)">
+                <i class="bi bi-check-circle"></i> Aceptar
+            </button>
+            <button type="button" class="btn btn-outline-danger flex-fill" @onclick="() => PedirConfirmacion(Accion.Rechazar)">
+                <i class="bi bi-x-circle"></i> Rechazar
+            </button>
+        </div>
+    }
+    else if (compraVenta != null && compraVenta.EstadoCompraVenta == 1)
+    {
+        <div class="d-flex gap-2 mb-4">
+            <button type="button" class="btn btn-outline-success flex-fill" @onclick="() => PedirConfirmacion(Accion.FinalizarVenta)">
+                <i class="bi bi-check-circle"></i> Finalizar venta
+            </button>
+            <button type="button" class="btn btn-outline-danger flex-fill" @onclick="() => PedirConfirmacion(Accion.RechazarVenta)">
+                <i class="bi bi-x-circle"></i> Rechazar venta
+            </button>
+        </div>
+    }
+
+    @if (accionAConfirmar != null)
+    {
+        <div class="modal-backdrop fade show"></div>
+        <div class="modal fade show d-block" tabindex="1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow overflow-hidden">
+                    <div class="modal-header" style="background-color: var(--jm-azul); color: #fff;">
+                        <h5 class="modal-title text-white"><i class="bi bi-question-circle me-2"></i>Confirmá la acción</h5>
+                        <button type="button" class="btn-close btn-close-white" aria-label="Cerrar" @onclick="CancelarConfirmacion"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-1">@TextoConfirmacion</p>
+                        <strong>@v?.Modelo?.Marca?.NombreMarca @v?.Modelo?.Modelo @v?.Anio</strong>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" @onclick="CancelarConfirmacion">Cancelar</button>
+                        <button type="button" class="btn btn-primary" @onclick="Confirmar" disabled="@procesando">
+                            @(procesando ? "Procesando..." : "Confirmar")
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    [Parameter]
+    public int IdSolicitud { get; set; }
+
+    private enum Accion { Aceptar, Rechazar, FinalizarVenta, RechazarVenta }
+
+    private SolicitudEscribanoDTO? solicitud;
+    private CompraVentaDTO? compraVenta;
+    private bool cargando = true;
+    private bool procesando;
+    private string? mensaje;
+    private string? error;
+    private Accion? accionAConfirmar;
+
+    private string TextoConfirmacion => accionAConfirmar switch
+    {
+        Accion.Aceptar => "¿Aceptar esta solicitud? El vehículo va a quedar En Trámite.",
+        Accion.Rechazar => "¿Rechazar esta solicitud?",
+        Accion.FinalizarVenta => "¿Finalizar la compraventa? El vehículo va a pasar a Vendido.",
+        Accion.RechazarVenta => "¿Rechazar la compraventa? El vehículo va a volver a estar publicado.",
+        _ => ""
+    };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!Sesion.EstadoLogueado || !Sesion.EsEscribano)
+        {
+            Navegacion.NavigateTo("login");
+            return;
+        }
+
+        cargando = true;
+        await Cargar();
+        cargando = false;
+    }
+
+    private async Task Cargar()
+    {
+        try
+        {
+            int idEscribano = Sesion.Usuario!.IdUsuario;
+            solicitud = await ServicioSolicitud.ObtenerPorId(IdSolicitud);
+
+            if (solicitud != null && solicitud.Escribano?.IdUsuario != idEscribano)
+            {
+                solicitud = null;
+                error = "Solo podés ver las solicitudes que te fueron asignadas.";
+                return;
+            }
+
+            List<CompraVentaDTO> comprasVenta = await ServicioSolicitud.ListarComprasVentaPorEscribano(idEscribano);
+            compraVenta = comprasVenta.FirstOrDefault(cv => cv.Solicitud.IdSolicitud == IdSolicitud);
+        }
+        catch (Exception ex)
+        {
+            solicitud = null;
+            error = ex.Message;
+        }
+    }
+
+    private void PedirConfirmacion(Accion accion)
+    {
+        accionAConfirmar = accion;
+    }
+
+    private void CancelarConfirmacion()
+    {
+        accionAConfirmar = null;
+    }
+
+    private async Task Confirmar()
+    {
+        if (accionAConfirmar == null)
+        {
+            return;
+        }
+
+        procesando = true;
+        mensaje = null;
+        error = null;
+        int idEscribano = Sesion.Usuario!.IdUsuario;
+
+        try
+        {
+            switch (accionAConfirmar)
+            {
+                case Accion.Aceptar:
+                    await ServicioSolicitud.Aceptar(IdSolicitud, idEscribano);
+                    mensaje = "Solicitud aceptada correctamente.";
+                    break;
+                case Accion.Rechazar:
+                    await ServicioSolicitud.Rechazar(IdSolicitud, idEscribano);
+                    mensaje = "Solicitud rechazada correctamente.";
+                    break;
+                case Accion.FinalizarVenta:
+                    await ServicioSolicitud.CambiarEstadoCompraVenta(compraVenta!.IdCompraVenta, 3, idEscribano);
+                    mensaje = "Venta finalizada correctamente.";
+                    break;
+                case Accion.RechazarVenta:
+                    await ServicioSolicitud.CambiarEstadoCompraVenta(compraVenta!.IdCompraVenta, 2, idEscribano);
+                    mensaje = "Venta rechazada correctamente.";
+                    break;
+            }
+            await Cargar();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            procesando = false;
+            accionAConfirmar = null;
+            _ = OcultarAvisosLuego();
+        }
+    }
+
+    private async Task OcultarAvisosLuego()
+    {
+        await Task.Delay(4000);
+        mensaje = null;
+        error = null;
+        StateHasChanged();
+    }
+
+    private static (string Texto, string Clase, string Icono) DatosEstado(int idEstado) => idEstado switch
+    {
+        1 => ("Pendiente", "bg-warning", "bi-clock"),
+        2 => ("Aceptada", "bg-success", "bi-check-circle"),
+        3 => ("Rechazada", "bg-danger", "bi-x-circle"),
+        4 => ("Finalizada", "bg-primary", "bi-bag-check"),
+        _ => ("Desconocido", "bg-light text-dark", "bi-question-circle")
+    };
+
+    private static (string Texto, string Clase, string Icono) DatosEstadoCompraVenta(int idEstado) => idEstado switch
+    {
+        1 => ("En proceso", "bg-info text-dark", "bi-hourglass-split"),
+        2 => ("Rechazada", "bg-danger", "bi-x-circle"),
+        3 => ("Finalizada", "bg-primary", "bi-bag-check"),
+        _ => ("Desconocido", "bg-light text-dark", "bi-question-circle")
+    };
+}
