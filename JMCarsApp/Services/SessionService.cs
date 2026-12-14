@@ -15,7 +15,12 @@ namespace JMCarsApp.Services
         public bool EsCliente => Usuario?.RolUsu == 3;
 
         public event Action? CambioSesion;
+        private readonly EstadoPantallasService _estadoPantallas;
 
+        public SessionService(EstadoPantallasService pEstadoPantallas)
+        {
+            _estadoPantallas = pEstadoPantallas;
+        }
         public void Iniciar(UsuarioDTO pUsuario)
         {
             Usuario = pUsuario;
@@ -35,6 +40,7 @@ namespace JMCarsApp.Services
         public void Cerrar()
         {
             Usuario = null;
+            _estadoPantallas.Limpiar();
             CambioSesion?.Invoke();
         }
     }

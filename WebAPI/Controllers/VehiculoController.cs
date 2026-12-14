@@ -246,19 +246,26 @@ namespace WebAPI.Controllers
                 _logicaVehiculo.CambiarEstado(id, request.IdEstado, request.IdRol);
                 
 
-                if(request.IdEstado == 2 || request.IdEstado == 3)
+                if((request.IdEstado == 2 || request.IdEstado == 3) && request.IdRol != 3)
                 {
-                    Vehiculo vehiculo = _logicaVehiculo.DetalleVehiculo(id);
-
-                    if(vehiculo?.Vendedor?.Email != null)
+                    try
                     {
-                        string estado = request.IdEstado == 2 ? "Aprobada" : "Rechazada";
-                        string asunto = $"Tu publicacion en JMCars ha sido {estado}";
-                        string cuerpo = $"Hola {vehiculo.Vendedor.NombreCompleto}, tu publicacion de {vehiculo.Modelo.Marca.NombreMarca} {vehiculo.Modelo.Modelo} {vehiculo.Anio}  en JMCars ha sido {estado}.";
+                        Vehiculo vehiculo = _logicaVehiculo.DetalleVehiculo(id);
 
-                        await _emailService.EnviarCorreo(vehiculo.Vendedor.Email, vehiculo.Vendedor.NombreCompleto, asunto, cuerpo);
+                        if (vehiculo?.Vendedor?.Email != null)
+                        {
+                            string estado = request.IdEstado == 2 ? "Aprobada" : "Rechazada";
+                            string asunto = $"Tu publicacion en JMCars ha sido {estado}";
+                            string cuerpo = $"Hola {vehiculo.Vendedor.NombreCompleto}, tu publicacion de {vehiculo.Modelo.Marca.NombreMarca} {vehiculo.Modelo.Modelo} {vehiculo.Anio}  en JMCars ha sido {estado}.";
 
-                            
+                            await _emailService.EnviarCorreo(vehiculo.Vendedor.Email, vehiculo.Vendedor.NombreCompleto, asunto, cuerpo);
+
+
+                        }
+                    }
+                    catch (Exception)
+                    {
+
                     }
                 }
 

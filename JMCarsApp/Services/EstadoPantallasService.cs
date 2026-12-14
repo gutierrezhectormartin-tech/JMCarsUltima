@@ -4,10 +4,18 @@ namespace JMCarsApp.Services
 {
     public class EstadoPantallasService
     {
-        public EstadoBusqueda Busqueda { get; } = new();
-        public EstadoMisVehiculos MisVehiculos { get; } = new();
-        public EstadoHome Home { get; } = new();
-        public EstadoSolicitudesEscribano SolicitudesEscribano { get; } = new();
+        public EstadoBusqueda Busqueda { get; private set; } = new();
+        public EstadoMisVehiculos MisVehiculos { get; private set; } = new();
+        public EstadoHome Home { get; private set; } = new();
+        public EstadoSolicitudesEscribano SolicitudesEscribano { get; private set; } = new();
+
+        public void Limpiar()
+        {
+            Busqueda = new();
+            MisVehiculos = new();
+            Home = new();
+            SolicitudesEscribano = new();
+        }
     }
 
     public class EstadoSolicitudesEscribano

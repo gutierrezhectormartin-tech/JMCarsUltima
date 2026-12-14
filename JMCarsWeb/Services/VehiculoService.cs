@@ -101,7 +101,7 @@ namespace JMCarsWeb.Services
                 {
                     return await respuesta.Content.ReadFromJsonAsync<FiltrosVehiculoDTO>() ?? new FiltrosVehiculoDTO();
                 }
-                string error = await ErrorHelper.LeerMensajeError(respuesta, "No se ha podido cargar los filtors");
+                string error = await ErrorHelper.LeerMensajeError(respuesta, "No se ha podido cargar los filtros");
                 throw new Exception(error);
             }
             catch (Exception ex)
