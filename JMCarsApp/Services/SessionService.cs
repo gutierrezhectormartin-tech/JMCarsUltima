@@ -8,6 +8,7 @@ namespace JMCarsApp.Services
     public class SessionService
     {
         public UsuarioDTO? Usuario { get; private set; }
+        public string? Token { get; private set; }
 
         public bool EstadoLogueado => Usuario != null;
         public bool EsAdmin => Usuario?.RolUsu == 1;
@@ -21,9 +22,10 @@ namespace JMCarsApp.Services
         {
             _estadoPantallas = pEstadoPantallas;
         }
-        public void Iniciar(UsuarioDTO pUsuario)
+        public void Iniciar(UsuarioDTO pUsuario, string pToken)
         {
             Usuario = pUsuario;
+            Token = pToken;
             CambioSesion?.Invoke();
         }
 
@@ -40,6 +42,7 @@ namespace JMCarsApp.Services
         public void Cerrar()
         {
             Usuario = null;
+            Token = null;
             _estadoPantallas.Limpiar();
             CambioSesion?.Invoke();
         }

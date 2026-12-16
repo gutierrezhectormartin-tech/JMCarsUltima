@@ -33,10 +33,10 @@ namespace JMCarsWeb.Controllers
             }
 
             // Martin cambiamos la llamaada a la logica, para desacoplar por el servicio de usuarios
-            UsuarioDTO? usuarioLogueado;
+            LoginRespuestaDTO? respuestaLogin;
             try
             {
-                usuarioLogueado = await _usuarioService.Login(model.Email, model.Contrasena);
+                respuestaLogin = await _usuarioService.Login(model.Email, model.Contrasena);
             }
             catch (Exception ex)
             {
@@ -44,17 +44,19 @@ namespace JMCarsWeb.Controllers
                 return View("Index", model);
             }
 
-            if (usuarioLogueado == null)
+            if (respuestaLogin == null)
             {
                 // credenciales invalidas, vuelvo a mostrar el formulario con error
                 ViewBag.Error = "Email o contraseña incorrectos.";
                 return View("Index", model);
             }
+            UsuarioDTO usuarioLogueado = respuestaLogin.Usuario;
 
             //guardamos los datos en el sesion
             HttpContext.Session.SetInt32("IdUsuario", usuarioLogueado.IdUsuario);
             HttpContext.Session.SetInt32("IdRol", (int)usuarioLogueado.RolUsu);
             HttpContext.Session.SetString("NombreCompleto", usuarioLogueado.NombreCompleto);
+            HttpContext.Session.SetString("Token", respuestaLogin.Token);
 
             // redirijo segun el rol (todos a Home por ahora)
             switch (usuarioLogueado.RolUsu)

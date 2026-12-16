@@ -12,7 +12,7 @@ namespace JMCarsWeb.Services
             _httpClient = httpClientFactory.CreateClient("JMCarsAPI");
         }
 
-        public async Task<UsuarioDTO?> Login (string email, string contrasena)
+        public async Task<LoginRespuestaDTO?> Login (string email, string contrasena)
         {
             try
             {
@@ -21,7 +21,7 @@ namespace JMCarsWeb.Services
 
                 if (respuesta.IsSuccessStatusCode)
                 {
-                    return await respuesta.Content.ReadFromJsonAsync<UsuarioDTO>();
+                    return await respuesta.Content.ReadFromJsonAsync<LoginRespuestaDTO>();
                 }
 
                 if (respuesta.StatusCode == System.Net.HttpStatusCode.Unauthorized)

@@ -70,15 +70,15 @@
 
         try
         {
-            UsuarioDTO? usuario = await ServicioUsuario.Login(modelo.Email, modelo.Contrasena);
+            LoginRespuestaDTO? respuesta = await ServicioUsuario.Login(modelo.Email, modelo.Contrasena);
 
-            if(usuario == null)
+            if(respuesta == null)
             {
                 error = "Datos incorrectos";
                 return;
             }
 
-            Sesion.Iniciar(usuario);
+            Sesion.Iniciar(respuesta.Usuario, respuesta.Token);
             Navegacion.NavigateTo("/");
         }
         catch(Exception ex)

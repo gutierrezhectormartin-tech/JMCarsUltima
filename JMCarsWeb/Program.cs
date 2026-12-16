@@ -4,11 +4,12 @@ using Microsoft.AspNetCore.StaticFiles;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
-
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddTransient<TokenHandler>();
 builder.Services.AddHttpClient("JMCarsAPI", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["ApiSettings:BaseUrl"]!);
-});
+}).AddHttpMessageHandler<TokenHandler>();
 
 builder.Services.AddScoped<VehiculoService>();
 builder.Services.AddScoped<ClienteService>();

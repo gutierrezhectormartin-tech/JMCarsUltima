@@ -5,8 +5,9 @@ using Microsoft.Extensions.FileProviders;
 using Persistencia;
 using Persistencia.Interfaces;
 using WebAPI.Services;
-using Microsoft.AspNetCore.StaticFiles;
-using Microsoft.Extensions.FileProviders;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,7 +19,28 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddScoped<IEmailService, EmailServices>();
+builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddHostedService<VerificadorSolicitudesVencidasService>();
+
+string claveJwt = builder.Configuration["Jwt:Key"]!;
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(opciones =>
+    {
+        opciones.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(claveJwt)),
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -44,6 +66,7 @@ app.UseStaticFiles(new StaticFileOptions
     ContentTypeProvider = proveedorTipoDeArchivo
 });
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

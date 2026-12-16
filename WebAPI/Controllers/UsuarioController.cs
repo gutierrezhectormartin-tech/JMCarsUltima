@@ -15,12 +15,14 @@ namespace WebAPI.Controllers
         private readonly ILogicaUsuario _logicaUsuario;
         private readonly IEmailService _servicioEmail;
         private readonly IConfiguration _configuracion;
+        private readonly ITokenService _servicioToken;
 
-        public UsuarioController(IEmailService servicioEmail, IConfiguration configuracion)
+        public UsuarioController(IEmailService servicioEmail, IConfiguration configuracion, ITokenService servicioToken)
         {
             _logicaUsuario = FabricaLogica.GetInstancia().GetLogicaUsuario();
             _servicioEmail = servicioEmail;
             _configuracion = configuracion;
+            _servicioToken = servicioToken;
         }
 
 
@@ -41,7 +43,8 @@ namespace WebAPI.Controllers
                 }
 
                 usuario.Contrasena = null;
-                return Ok(usuario);
+                string token = _servicioToken.GenerarToken(usuario);
+                return Ok(new LoginRespuesta { Usuario = usuario, Token = token });
             }
             catch (Exception ex)
             {
@@ -153,6 +156,13 @@ namespace WebAPI.Controllers
     {
         public string Email { get; set; }
         public string Contrasena { get; set; }
+
+    }
+
+    public class LoginRespuesta
+    {
+        public Usuario Usuario { get; set; }
+        public string Token { get; set; }
 
     }
     public class ResetearContrasenaRequest

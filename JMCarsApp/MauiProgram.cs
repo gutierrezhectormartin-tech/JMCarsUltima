@@ -25,6 +25,7 @@ namespace JMCarsApp
             builder.Services.AddScoped<EscribanoService>();
             builder.Services.AddScoped<SolicitudNotarialService>();
             builder.Services.AddScoped<ChatService>();
+            builder.Services.AddTransient<TokenHandler>();
             builder.Services.AddHttpClient("JMCarsAPI", cliente => cliente.BaseAddress = new Uri("https://10.0.2.2:7289"))
 #if DEBUG
 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
