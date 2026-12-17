@@ -204,13 +204,13 @@ namespace JMCarsApp.Services
             }
 
         }
-        public async Task CambiarEstadoVehiculo(int idVehiculo, int idEstado, int idRol)
+        public async Task CambiarEstadoVehiculo(int idVehiculo, int idEstado)
         {
 
             try
             {
 
-                var respuesta = await _httpClient.PutAsJsonAsync($"api/vehiculo/estado/{idVehiculo}", new { IdEstado = idEstado, IdRol = idRol });
+                var respuesta = await _httpClient.PutAsJsonAsync($"api/vehiculo/estado/{idVehiculo}", new { IdEstado = idEstado });
                 if (!respuesta.IsSuccessStatusCode)
                 {
                     var error = await ErrorHelper.LeerMensajeError(respuesta, "No se pudo cambiar el estado a la publicacion");

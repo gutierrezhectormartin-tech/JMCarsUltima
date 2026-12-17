@@ -1,9 +1,11 @@
 ﻿using Logica;
 using Logica.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Modelo;
+using WebAPI.Services;
 
 namespace WebAPI.Controllers
 {
@@ -31,7 +33,7 @@ namespace WebAPI.Controllers
         }
 
 
-
+        [AllowAnonymous]
         [HttpPost("registrar")]
         public IActionResult Registrar([FromBody] RegistroClienteRequest cliente)
         {
@@ -62,6 +64,7 @@ namespace WebAPI.Controllers
             }
         }
 
+        [Authorize(Roles = "Administrador")]
         [HttpGet("todos")]
         public IActionResult ListarTodos()
         {
@@ -85,6 +88,10 @@ namespace WebAPI.Controllers
         [HttpGet("{id}")]
         public IActionResult ObtenerPorId(int id)
         {
+            if(!User.EsAdministrador() && User.ObtenerIdUsuario() != id)
+            {
+                return Forbid();
+            }
             try
             {
                 Cliente cliente = _logicaCliente.ObtenerPorId(id);
@@ -104,6 +111,10 @@ namespace WebAPI.Controllers
         [HttpPut("{id}")]
         public IActionResult ActualizarPerfil(int id, [FromBody] Cliente cliente)
         {
+            if(User.ObtenerIdUsuario() != id)
+            {
+                return Forbid();
+            }
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);                
@@ -124,6 +135,10 @@ namespace WebAPI.Controllers
         [HttpDelete("{id}/inactivar")]
         public IActionResult Inactivar(int id)
         {
+            if(!User.EsAdministrador() && User.ObtenerIdUsuario() != id)
+            {
+                return Forbid();
+            }
             try
             {
                 _logicaCliente.Inactivar(id);
@@ -135,6 +150,7 @@ namespace WebAPI.Controllers
             }
         }
 
+        [Authorize(Roles = "Administrador")]
         [HttpPut("{id}/activar")]
         public IActionResult Activar(int id)
         {

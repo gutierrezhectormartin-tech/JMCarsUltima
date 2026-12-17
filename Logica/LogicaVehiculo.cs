@@ -116,7 +116,7 @@ namespace Logica
             return _persistenciaVehiculo.DetalleVehiculo(pIdVehiculo);
         }
 
-        public void Modificar(Vehiculo pVehiculo)
+        public void Modificar(Vehiculo pVehiculo, int pIdUsuario)
         {
             if (pVehiculo == null)
             {
@@ -137,6 +137,10 @@ namespace Logica
             {
                 throw new Exception("El vehiculo a modificar no existe");
             }
+            if(vehiculoActual.Vendedor == null || vehiculoActual.Vendedor.IdUsuario != pIdUsuario)
+            {
+                throw new Exception("No tienes permiso para modificar este vehiculo");
+            }
             if(vehiculoActual.IdEstadoPublicacion == 5 || vehiculoActual.IdEstadoPublicacion == 6)
             {
                 throw new Exception("No se puede modificar un vehiculo En Tramite o Vendido");
@@ -151,7 +155,7 @@ namespace Logica
             }
             try
             {
-                _persistenciaRegistroActividad.RegistrarActividad(pVehiculo.Vendedor.IdUsuario, "Modifica Vehiculo", $"Vehiculo id{pVehiculo.IdVehiculo} modificado");
+                _persistenciaRegistroActividad.RegistrarActividad(pIdUsuario, "Modifica Vehiculo", $"Vehiculo id{pVehiculo.IdVehiculo} modificado");
             }
             catch (Exception)
             {
@@ -192,15 +196,20 @@ namespace Logica
         //    }
         //}
 
-        public void CambiarEstado(int pIdVehiculo, int pIdEstado, int pIdRol)
+        public void CambiarEstado(int pIdVehiculo, int pIdEstado, int pIdRol, int pIdUsuario)
         {
-            if(pIdEstado == 4)
+            Vehiculo vehiculoActual = _persistenciaVehiculo.DetalleVehiculo(pIdVehiculo);
+
+            if(vehiculoActual == null)
             {
-                Vehiculo vehiculoActual = _persistenciaVehiculo.DetalleVehiculo(pIdVehiculo);
-                if(vehiculoActual != null && vehiculoActual.IdEstadoPublicacion == 1)
-                {
-                    throw new Exception("Una publicacion pendiente de aprobacion no se puede inactivar.");
-                }
+                throw new Exception("El Vehiculo no existe");
+            }
+
+            ValidarPermisoCambiosEstado(vehiculoActual, pIdEstado, pIdRol, pIdUsuario);
+            
+            if(pIdEstado == 4 && vehiculoActual.IdEstadoPublicacion == 1)
+            {
+                throw new Exception("Una publicacion pendiente de aprobacion no se puede iactivar");
             }
             if(pIdEstado == 3 || pIdEstado == 4)
             {
@@ -208,11 +217,9 @@ namespace Logica
 
                 if(solicitudes.Any())
                 {
-                    throw new Exception("El vehículo tiene solicitudes notariales en curso y no se puede dar de baja.");
+                    throw new Exception("El vehiculo tiene solicitudes notariales y no se puede dar de baja");
                 }
-
             }
-
             _persistenciaVehiculo.CambiarEstado(pIdVehiculo, pIdEstado);
         }
 
@@ -222,6 +229,24 @@ namespace Logica
             {
                 throw new Exception("El vehiculo debe tener al menos una fotografia");
             }
+        }
+        private void ValidarPermisoCambiosEstado(Vehiculo pVehiculo, int pIdEstado, int pIdRol, int pIdUsuario)
+        {
+            if(pIdRol == 1)
+            {
+                return;
+            }
+            if(pIdRol == 3 && pVehiculo.Vendedor != null && pVehiculo.Vendedor.IdUsuario == pIdUsuario)
+            {
+                bool inactivar = pIdEstado == 4 && pVehiculo.IdEstadoPublicacion == 2;
+                bool reactivar = pIdEstado == 2 && pVehiculo.IdEstadoPublicacion == 4;
+
+                if(inactivar||reactivar)
+                {
+                    return;
+                }
+            }
+            throw new Exception("No tienes permiso para realizar este cambio");
         }
     }
 }

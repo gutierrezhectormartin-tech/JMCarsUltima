@@ -1,9 +1,11 @@
 ﻿using Logica;
 using Logica.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Modelo;
 using WebAPI.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace WebAPI.Controllers
 {
@@ -25,7 +27,7 @@ namespace WebAPI.Controllers
             _servicioToken = servicioToken;
         }
 
-
+        [AllowAnonymous]
         [HttpPost("login")]
         public IActionResult Login([FromBody] LoginRequest request)
         {
@@ -66,6 +68,7 @@ namespace WebAPI.Controllers
         //    }
         //}
 
+        [AllowAnonymous]
         [HttpPost("recuperar-contrasena")]
         public async Task<IActionResult> RecuperarContrasena([FromBody] string pEmail)
         {
@@ -90,6 +93,7 @@ namespace WebAPI.Controllers
             }
         }
 
+        [AllowAnonymous]
         [HttpPost("resetear-contrasena")]
         public IActionResult ResetearContrasena([FromBody] ResetearContrasenaRequest request)
         {
@@ -119,7 +123,7 @@ namespace WebAPI.Controllers
             }
             try
             {
-                _logicaUsuario.CambiarContrasena(request.Email, request.ContrasenaActual, request.ContrasenaNueva);
+                _logicaUsuario.CambiarContrasena(User.ObtenerEmail(), request.ContrasenaActual, request.ContrasenaNueva);
                 return Ok(new { mensaje = "Contraseña actualizada correctamente" });
             }
             catch (Exception ex)
@@ -128,7 +132,7 @@ namespace WebAPI.Controllers
             }
         }
 
-
+        [Authorize(Roles = "Administrador")]
         [HttpGet("estado-verificador")]
         public IActionResult EstadoVerificador()
         {

@@ -14,10 +14,12 @@ namespace Logica
     {
         private readonly IPersistenciaChat _persistenciaChat;
         private readonly IPersistenciaRegistroActividad _persistenciaRegistroActividad;
+        private readonly ILogicaVehiculo _logicaVehiculo;
         public LogicaChat()
         {
             _persistenciaChat = FabricaPersistencia.GetInstancia().GetPersistenciaChat();
             _persistenciaRegistroActividad = FabricaPersistencia.GetInstancia().GetPersistenciaRegistroActividad();
+            _logicaVehiculo = FabricaLogica.GetInstancia().GetLogicaVehiculo();
         }
 
         public List<Chat> ListarChatsPorUsuario(int pIdUsuario)
@@ -30,13 +32,22 @@ namespace Logica
             return _persistenciaChat.ObtenerMensajes(pIdChat, pIdUsuario);
         }
 
-        public int ObtenerOCrearChat(int pIdVehiculo, int pIdComprador, int pIdVendedor)
+        public int ObtenerOCrearChat(int pIdVehiculo, int pIdComprador)
         {
-            if(pIdComprador == pIdVendedor)
+            Vehiculo vehiculo = _logicaVehiculo.DetalleVehiculo(pIdVehiculo);
+
+            if(vehiculo == null)
             {
-                throw new Exception("No se puede crear una conversacion contigo mismo");
+                throw new Exception("El vehiculo no existe");
             }
-            return _persistenciaChat.ObtenerOCrearChat(pIdVehiculo, pIdComprador, pIdVendedor);
+            int idVendedor = vehiculo.Vendedor.IdUsuario;
+
+            if(pIdComprador == idVendedor)
+            {
+                throw new Exception("No se puede crear una conversacion con usted mismo");
+            }
+
+            return _persistenciaChat.ObtenerOCrearChat(pIdVehiculo, pIdComprador, idVendedor);
         }
 
         public void EnviarMensaje(int pIdChat, int pIdEmisor, string pContenido)
@@ -55,8 +66,19 @@ namespace Logica
             {
             }
         }
-        public List<Chat> ListarChatsPorVehiculo(int pIdVehiculo)
+        public List<Chat> ListarChatsPorVehiculo(int pIdVehiculo, int pIdUsuario)
         {
+            Vehiculo vehiculo = _logicaVehiculo.DetalleVehiculo(pIdVehiculo);
+
+            if(vehiculo == null)
+            {
+                throw new Exception("El vehiculo no existe");
+            }
+            if(vehiculo.Vendedor.IdUsuario != pIdUsuario)
+            {
+                throw new Exception("No tiene permiso para ver las consultas de este vehiculo");
+            }
+
             return _persistenciaChat.ListarChatsPorVehiculo(pIdVehiculo);
         }
     }

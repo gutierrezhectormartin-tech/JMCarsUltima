@@ -2,6 +2,7 @@
 using Logica;
 using Modelo;
 using Logica.Interfaces;
+using WebAPI.Services;
 
 namespace WebAPI.Controllers
 {
@@ -19,6 +20,10 @@ namespace WebAPI.Controllers
         [HttpGet("listar/{idUsuario}")]
         public IActionResult ListarChatsPorUsuario(int idUsuario)
         {
+            if(User.ObtenerIdUsuario() != idUsuario)
+            {
+                return Forbid();
+            }
             try
             {
                 List<Chat> chats = _logicaChat.ListarChatsPorUsuario(idUsuario);
@@ -39,6 +44,10 @@ namespace WebAPI.Controllers
         [HttpGet("{idChat}/mensajes/{idUsuario}")]
         public IActionResult ObtenerMensajes(int idChat, int idUsuario)
         {
+            if(User.ObtenerIdUsuario() != idUsuario)
+            {
+                return Forbid();
+            }
             try
             {
                 List<Mensaje> mensajes = _logicaChat.ObtenerMensajes(idChat, idUsuario);
@@ -60,7 +69,7 @@ namespace WebAPI.Controllers
         {
             try
             {
-                int idChat = _logicaChat.ObtenerOCrearChat(request.IdVehiculo, request.IdComprador, request.IdVendedor);
+                int idChat = _logicaChat.ObtenerOCrearChat(request.IdVehiculo, User.ObtenerIdUsuario());
                 return Ok(new { idChat });
             }
             catch (Exception ex)
@@ -74,7 +83,7 @@ namespace WebAPI.Controllers
         {
             try
             {
-                _logicaChat.EnviarMensaje(idChat, request.IdEmisor, request.Contenido);
+                _logicaChat.EnviarMensaje(idChat, User.ObtenerIdUsuario(), request.Contenido);
                 return Ok(new { mensaje = "El mensaje ha sido enviado correctamente al chat" });
             }
             catch (Exception ex)
@@ -89,7 +98,7 @@ namespace WebAPI.Controllers
         {
             try
             {
-                List<Chat> chats = _logicaChat.ListarChatsPorVehiculo(idVehiculo);
+                List<Chat> chats = _logicaChat.ListarChatsPorVehiculo(idVehiculo, User.ObtenerIdUsuario());
 
                 if(chats == null || !chats.Any())
                 {
@@ -100,7 +109,7 @@ namespace WebAPI.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { error = ex.Message });
+                return BadRequest(new { error = ex.Message });
             }
         }
 

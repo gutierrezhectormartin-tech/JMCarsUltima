@@ -147,7 +147,7 @@ namespace JMCarsWeb.Controllers
 
             try
             {
-                await _vehiculoService.CambiarEstadoVehiculo(id, idEstado, idRol.Value);
+                await _vehiculoService.CambiarEstadoVehiculo(id, idEstado);
                 TempData["Mensaje"] = "El estado del vehiculo se ha cambiado exitosamente";
                
             }

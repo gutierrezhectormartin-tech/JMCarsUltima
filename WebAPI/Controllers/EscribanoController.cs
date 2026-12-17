@@ -1,8 +1,10 @@
 ﻿using Logica;
 using Logica.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Modelo;
+using WebAPI.Services;
 
 namespace WebAPI.Controllers
 {
@@ -17,6 +19,7 @@ namespace WebAPI.Controllers
             _logicaEscribano = FabricaLogica.GetInstancia().GetLogicaEscribano();
         }
 
+        [AllowAnonymous]
         [HttpPost("registrar")]
         public IActionResult Registrar([FromBody] RegistroEscribanoRequest escribano)
         {
@@ -66,6 +69,7 @@ namespace WebAPI.Controllers
             }
         }
 
+        [Authorize(Roles = "Administrador")]
         [HttpGet("todos")]
         public IActionResult ListarTodos()
         {
@@ -89,6 +93,10 @@ namespace WebAPI.Controllers
         [HttpGet("{id}")]
         public IActionResult ObtenerPorId(int id)
         {
+            if(!User.EsAdministrador() && User.ObtenerIdUsuario() != id)
+            {
+                return Forbid();
+            }
             try
             {
                 Escribano escribano = _logicaEscribano.ObtenerPorId(id);
@@ -107,6 +115,10 @@ namespace WebAPI.Controllers
         [HttpPut("{id}")]
         public IActionResult ActualizarPerfil(int id, [FromBody] Escribano escribano)
         {
+            if(User.ObtenerIdUsuario() != id)
+            {
+                return Forbid();
+            }
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
@@ -127,6 +139,10 @@ namespace WebAPI.Controllers
         [HttpDelete("{id}/inactivar")]
         public IActionResult Inactivar(int id)
         {
+            if(!User.EsAdministrador() && User.ObtenerIdUsuario() != id)
+            {
+                return Forbid();
+            }
             try
             {
                 _logicaEscribano.Inactivar(id);
@@ -138,6 +154,7 @@ namespace WebAPI.Controllers
             }
         }
 
+        [Authorize(Roles = "Administrador")]
         [HttpPut("{id}/activar")]
         public IActionResult Activar(int id)
         {

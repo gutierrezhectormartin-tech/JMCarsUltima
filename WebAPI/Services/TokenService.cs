@@ -22,7 +22,8 @@ namespace WebAPI.Services
                 new Claim(ClaimTypes.NameIdentifier, pUsuario.IdUsuario.ToString()),
                 new Claim(ClaimTypes.Email, pUsuario.Email),
                 new Claim(ClaimTypes.Name, pUsuario.NombreCompleto),
-                new Claim(ClaimTypes.Role, NombreRol(pUsuario))
+                new Claim(ClaimTypes.Role, NombreRol(pUsuario)),
+                new Claim("IdRol", ((int)pUsuario.RolUsu).ToString())
             };
 
             SymmetricSecurityKey clave = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuracion["Jwt:Key"]!));

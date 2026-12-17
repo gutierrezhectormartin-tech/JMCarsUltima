@@ -1,5 +1,6 @@
 ﻿using Logica;
 using Logica.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Modelo;
@@ -23,6 +24,7 @@ namespace WebAPI.Controllers
             _emailService = emailService;
         }
 
+        [Authorize(Roles = "Administrador")]
         [HttpGet("listar")]
         public IActionResult ListarVehiculos()
         {
@@ -41,6 +43,7 @@ namespace WebAPI.Controllers
             }
         }
 
+        [AllowAnonymous]
         [HttpGet("listar-publicados")]
         public IActionResult ListarPublicados()
         {
@@ -59,6 +62,7 @@ namespace WebAPI.Controllers
             }
         }
 
+        [AllowAnonymous]
         [HttpGet("publicados")]
         public IActionResult ListarPublicadosPaginado(int? idMarca = null, int? idModelo = null, int? anio = null, string ordenPrecio = null, int pagina = 1, int tamanoPagina = 12)
         {
@@ -73,6 +77,7 @@ namespace WebAPI.Controllers
             }
         }
 
+        [AllowAnonymous]
         [HttpGet("filtros")]
         public IActionResult ListarFiltrosPublicados()
         {
@@ -90,6 +95,10 @@ namespace WebAPI.Controllers
         [HttpGet("mis-vehiculos/{idUsuario}")]
         public IActionResult ListarMisVehiculos(string idUsuario)
         {
+            if(!User.EsAdministrador() && User.ObtenerIdUsuario().ToString() != idUsuario)
+            {
+                return Forbid();
+            }
             try
             {
                 if (string.IsNullOrEmpty(idUsuario))
@@ -112,6 +121,7 @@ namespace WebAPI.Controllers
             }
         }
 
+        [AllowAnonymous]
         [HttpGet("detalle/{id}")]
         public IActionResult DetalleVehiculo(int id)
         {
@@ -129,6 +139,25 @@ namespace WebAPI.Controllers
                     return NotFound(new { mensaje = "No se encontró el vehículo solicitado." });
                 }
 
+                bool estadoOculto = vehiculo.IdEstadoPublicacion == 1 || vehiculo.IdEstadoPublicacion == 3 || vehiculo.IdEstadoPublicacion == 4;
+
+                if(estadoOculto)
+                {
+                    bool autenticado = User.Identity?.IsAuthenticated == true;
+                    bool esAdministradorODueno = autenticado && (User.EsAdministrador() || (vehiculo.Vendedor != null && vehiculo.Vendedor.IdUsuario == User.ObtenerIdUsuario()));
+
+                    if(!esAdministradorODueno)
+                    {
+                        return NotFound(new { mensaje = "No se encontró el vehiculo" }); // No queremos dar info si el vehiculo existe o no
+                    }
+                }
+                bool puedeVerDatosPrivados = User.Identity?.IsAuthenticated == true && (User.EsAdministrador() || (vehiculo.Vendedor != null && vehiculo.Vendedor.IdUsuario == User.ObtenerIdUsuario()));
+                if(!puedeVerDatosPrivados && vehiculo.Vendedor != null)
+                {
+                    vehiculo.Vendedor.Cedula = "";
+                    vehiculo.Vendedor.Telefono = "";
+                    vehiculo.Vendedor.Email = "";
+                }
                 return Ok(vehiculo);
             }
             catch (Exception ex)
@@ -137,6 +166,7 @@ namespace WebAPI.Controllers
             }
         }
 
+        [Authorize(Roles = "Cliente")]
         [HttpPost("registrar")]
         public IActionResult RegistrarVehiculo([FromBody] Vehiculo pVehiculo)
         {
@@ -146,7 +176,10 @@ namespace WebAPI.Controllers
                 {
                     return BadRequest(new { mensaje = "Los datos del vehículo no son válidos o vienen vacíos." });
                 }
-
+                if(pVehiculo.Vendedor == null || pVehiculo.Vendedor.IdUsuario != User.ObtenerIdUsuario())
+                {
+                    return Forbid();
+                }
                 _logicaVehiculo.Registrar(pVehiculo);
 
                 return Ok(new { mensaje = "Vehículo registrado con éxito" });
@@ -157,7 +190,7 @@ namespace WebAPI.Controllers
             }
         }
 
-
+        [Authorize(Roles = "Cliente")]
         [HttpPut("modificar")]
         public IActionResult ModificarVehiculo([FromBody] Vehiculo pVehiculo)
         {
@@ -168,7 +201,7 @@ namespace WebAPI.Controllers
                     return BadRequest(new { mensaje = "Los datos del vehículo no son válidos o vienen vacíos." });
                 }
 
-                _logicaVehiculo.Modificar(pVehiculo);
+                _logicaVehiculo.Modificar(pVehiculo, User.ObtenerIdUsuario());
 
                 return Ok(new { mensaje = "Vehículo modificado con éxito" });
             }
@@ -218,6 +251,7 @@ namespace WebAPI.Controllers
         //    }
         //}
 
+        [AllowAnonymous]
         [HttpGet("buscar")]
         public IActionResult BuscarGeneral(decimal latCli, decimal lonCli, int radioKM, int? idMarca = null, decimal? precioMax = null)
         {
@@ -243,10 +277,10 @@ namespace WebAPI.Controllers
         {
             try
             {
-                _logicaVehiculo.CambiarEstado(id, request.IdEstado, request.IdRol);
+                _logicaVehiculo.CambiarEstado(id, request.IdEstado, User.ObtenerIdRol(), User.ObtenerIdUsuario());
                 
 
-                if((request.IdEstado == 2 || request.IdEstado == 3) && request.IdRol != 3)
+                if((request.IdEstado == 2 || request.IdEstado == 3) && User.ObtenerIdRol() != 3)
                 {
                     try
                     {
@@ -273,7 +307,7 @@ namespace WebAPI.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { error = ex.Message });
+                return BadRequest( new { error = ex.Message });
             }
         }
     }

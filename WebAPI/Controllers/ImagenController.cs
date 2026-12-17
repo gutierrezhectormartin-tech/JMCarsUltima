@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace WebAPI.Controllers
 {
@@ -14,6 +15,7 @@ namespace WebAPI.Controllers
             _rutaCarpeta = configuration["Imagenes:Ruta"]!;
         }
 
+        [Authorize(Roles = "Cliente")]
         [HttpPost("subir")]
         public async Task<IActionResult> Subir(List<IFormFile> fotos)
         {

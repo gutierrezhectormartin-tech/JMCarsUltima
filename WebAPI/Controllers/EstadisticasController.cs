@@ -3,11 +3,13 @@ using Microsoft.AspNetCore.Mvc;
 using Logica;
 using Modelo;
 using Logica.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace WebAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Administrador")]
     public class EstadisticasController : ControllerBase
     {
         private readonly ILogicaEstadisticas _logicaEstadisticas;

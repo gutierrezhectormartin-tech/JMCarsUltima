@@ -1,8 +1,10 @@
 using Logica;
 using Logica.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Modelo;
+using WebAPI.Services;
 
 namespace WebAPI.Controllers
 {
@@ -17,6 +19,7 @@ namespace WebAPI.Controllers
             _logicaSolicitud = FabricaLogica.GetInstancia().GetLogicaSolicitudNotarial();
         }
 
+        [Authorize(Roles = "Cliente")]
         [HttpPost("crear")]
         public IActionResult Crear([FromBody] SolicitudNotarialRequest solicitud)
         {
@@ -25,14 +28,14 @@ namespace WebAPI.Controllers
                 return BadRequest(ModelState);
             }
 
-            if (solicitud.IdCliente <= 0 || solicitud.IdVehiculo <= 0 || solicitud.IdEscribano <= 0)
+            if (solicitud.IdVehiculo <= 0 || solicitud.IdEscribano <= 0)
             {
                 return BadRequest(new { mensaje = "Debe indicar el cliente, el vehículo y el escribano." });
             }
 
             try
             {
-                _logicaSolicitud.Crear(solicitud.IdCliente, solicitud.IdVehiculo, solicitud.IdEscribano);
+                _logicaSolicitud.Crear(User.ObtenerIdUsuario(), solicitud.IdVehiculo, solicitud.IdEscribano);
                 return Ok(new { mensaje = "Solicitud enviada con éxito" });
             }
             catch (Exception ex)
@@ -41,12 +44,13 @@ namespace WebAPI.Controllers
             }
         }
 
+        [Authorize(Roles = "Escribano")]
         [HttpPut("{id}/aceptar")]
-        public IActionResult Aceptar(int id, [FromBody] AccionSolicitudRequest request)
+        public IActionResult Aceptar(int id)
         {
             try
             {
-                _logicaSolicitud.Aceptar(id, request.IdEscribano);
+                _logicaSolicitud.Aceptar(id, User.ObtenerIdUsuario());
                 return Ok(new { mensaje = "Solicitud aceptada correctamente" });
             }
             catch (Exception ex)
@@ -55,12 +59,13 @@ namespace WebAPI.Controllers
             }
         }
 
+        [Authorize(Roles = "Escribano")]
         [HttpPut("{id}/rechazar")]
-        public IActionResult Rechazar(int id, [FromBody] AccionSolicitudRequest request)
+        public IActionResult Rechazar(int id)
         {
             try
             {
-                _logicaSolicitud.Rechazar(id, request.IdEscribano);
+                _logicaSolicitud.Rechazar(id, User.ObtenerIdUsuario());
                 return Ok(new { mensaje = "Solicitud rechazada correctamente" });
             }
             catch (Exception ex)
@@ -82,6 +87,14 @@ namespace WebAPI.Controllers
                     return NotFound(new { mensaje = "Solicitud no encontrada" });
                 }
 
+                bool esParticipante = User.EsAdministrador()
+                    || solicitud.Escribano.IdUsuario == User.ObtenerIdUsuario()
+                    || solicitud.Solicitud.Cliente.IdUsuario == User.ObtenerIdUsuario();
+
+                if(!esParticipante)
+                {
+                    return NotFound(new { mensaje = "Solicitud no encontrada" });
+                }
                 return Ok(solicitud);
             }
             catch (Exception ex)
@@ -93,6 +106,10 @@ namespace WebAPI.Controllers
         [HttpGet("por-cliente/{idCliente}")]
         public IActionResult ListarPorCliente(int idCliente)
         {
+            if(!User.EsAdministrador() && User.ObtenerIdUsuario() != idCliente)
+            {
+                return Forbid();
+            }
             try
             {
                 List<SolicitudEscribano> solicitudes = _logicaSolicitud.ListarPorCliente(idCliente);
@@ -113,6 +130,10 @@ namespace WebAPI.Controllers
         [HttpGet("por-escribano/{idEscribano}")]
         public IActionResult ListarPorEscribano(int idEscribano)
         {
+            if(!User.EsAdministrador() && User.ObtenerIdUsuario() != idEscribano)
+            {
+                return Forbid();
+            }
             try
             {
                 List<SolicitudEscribano> solicitudes = _logicaSolicitud.ListarPorEscribano(idEscribano);
@@ -133,6 +154,11 @@ namespace WebAPI.Controllers
         [HttpGet("compraventa/por-escribano/{idEscribano}")]
         public IActionResult ListarComprasVentaPorEscribano(int idEscribano)
         {
+            if (!User.EsAdministrador() && User.ObtenerIdUsuario() != idEscribano)
+            {
+                return Forbid();
+            }
+
             try
             {
                 List<CompraVenta> compras = _logicaSolicitud.ListarComprasVentaPorEscribano(idEscribano);
@@ -148,12 +174,13 @@ namespace WebAPI.Controllers
             }
         }
 
+        [Authorize(Roles = "Escribano")]
         [HttpPut("compraventa/{idCompraVenta}/estado")]
         public IActionResult CambiarEstadoCompraVenta(int idCompraVenta, [FromBody] CambiarEstadoCompraVentaRequest request)
         {
             try
             {
-                _logicaSolicitud.CambiarEstadoCompraVenta(idCompraVenta, request.IdEstadoCompraVenta, request.IdEscribano);
+                _logicaSolicitud.CambiarEstadoCompraVenta(idCompraVenta, request.IdEstadoCompraVenta, User.ObtenerIdUsuario());
                 return Ok(new { mensaje = "Estado de Compraventa modificado correctamente" });
             }
             catch (Exception ex)
@@ -165,19 +192,12 @@ namespace WebAPI.Controllers
 
     public class SolicitudNotarialRequest
     {
-        public int IdCliente { get; set; }
         public int IdVehiculo { get; set; }
-        public int IdEscribano { get; set; }
-    }
-
-    public class  AccionSolicitudRequest
-    {
         public int IdEscribano { get; set; }
     }
 
     public class CambiarEstadoCompraVentaRequest
     {
         public int IdEstadoCompraVenta { get; set; }
-        public int IdEscribano { get; set; }
     }
 }

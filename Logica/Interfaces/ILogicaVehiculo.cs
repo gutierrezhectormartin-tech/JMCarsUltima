@@ -21,11 +21,11 @@ namespace Logica.Interfaces
 
         void Registrar(Vehiculo pVehiculo);
 
-        void Modificar(Vehiculo pVehiculo);
+        void Modificar(Vehiculo pVehiculo, int pIdUsuario);
 
         //void Inactivar(int pIdVehiculo);
 
         //void Activar(int pIdVehiculo);
-        void CambiarEstado(int pIdVehiculo, int pIdEstado, int pIdRol);
+        void CambiarEstado(int pIdVehiculo, int pIdEstado, int pIdRol, int pIdUsuario);
     }
 }

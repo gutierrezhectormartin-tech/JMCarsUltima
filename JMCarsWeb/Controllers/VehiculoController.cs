@@ -332,7 +332,7 @@ namespace JMCarsWeb.Controllers
                     return VolverAMisVehiculos(returnUrl);
                 }
 
-                await _vehiculoService.CambiarEstadoVehiculo(id, 4, HttpContext.Session.GetInt32("IdRol") ?? 0);
+                await _vehiculoService.CambiarEstadoVehiculo(id, 4);
                 TempData["Mensaje"] = "La publicación fue inactivada";
             }
             catch (Exception ex)
@@ -368,7 +368,7 @@ namespace JMCarsWeb.Controllers
                     return VolverAMisVehiculos(returnUrl);
                 }
 
-                await _vehiculoService.CambiarEstadoVehiculo(id, 2, HttpContext.Session.GetInt32("IdRol") ?? 0);
+                await _vehiculoService.CambiarEstadoVehiculo(id, 2);
                 TempData["Mensaje"] = "La publicación fue activada";
             }
             catch (Exception ex)

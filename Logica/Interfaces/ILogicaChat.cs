@@ -11,9 +11,9 @@ namespace Logica.Interfaces
     {
         List<Chat> ListarChatsPorUsuario(int pIdUsuario);
         List<Mensaje> ObtenerMensajes(int pIdChat,int pIdUsuario);
-        int ObtenerOCrearChat(int pIdVehiculo, int pIdComprador, int pVendedor);
+        int ObtenerOCrearChat(int pIdVehiculo, int pIdComprador);
         void EnviarMensaje(int pIdChat, int pIdEmisor, string pContenido);
-        List<Chat> ListarChatsPorVehiculo(int pIdVehiculo);
+        List<Chat> ListarChatsPorVehiculo(int pIdVehiculo, int pIdUsuario);
 
     }
 }
