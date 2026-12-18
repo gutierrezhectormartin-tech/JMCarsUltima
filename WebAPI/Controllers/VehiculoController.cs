@@ -314,6 +314,5 @@ namespace WebAPI.Controllers
     public class CambiarEstadoRequest
     {
         public int IdEstado { get; set; }
-        public int IdRol { get; set; }
     }
 }

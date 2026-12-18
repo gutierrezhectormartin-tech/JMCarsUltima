@@ -61,7 +61,7 @@
         </div>
     </div>
 
-    @if(idRolActual == 3 && (int)ViewBag.IdVehiculo > 0)
+    @if(idRolActual == 3 && (int)ViewBag.IdVehiculo > 0 && Model != null && Model.Any())
     {
         <div class="mb-3 text-end">
             <a href="@Url.Action("Solicitar", "SolicitudNotarial", new {idVehiculo = ViewBag.IdVehiculo})" class="btn btn-outline-primary">

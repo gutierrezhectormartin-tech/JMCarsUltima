@@ -118,14 +118,11 @@ namespace WebAPI.Controllers
     public class ObtenerOCrearChatRequest
     {
         public int IdVehiculo { get; set; }
-        public int IdComprador { get; set; }
-        public int IdVendedor { get; set; }
 
     }
 
     public class EnviarMensajeRequest
     {
-        public int IdEmisor { get; set; }
         public string Contenido { get; set; }
     }
 }

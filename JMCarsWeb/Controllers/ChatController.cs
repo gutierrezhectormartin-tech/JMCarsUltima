@@ -32,7 +32,7 @@ namespace JMCarsWeb.Controllers
 
             try
             {
-                int idChat = await _chatService.ObtenerOCrearChat(idVehiculo, idUsuario.Value, idVendedor);
+                int idChat = await _chatService.ObtenerOCrearChat(idVehiculo);
                 return RedirectToAction("Conversacion", new { idChat, idVehiculo });
             }
             catch (Exception ex)
@@ -85,7 +85,7 @@ namespace JMCarsWeb.Controllers
 
             try
             {
-                await _chatService.EnviarMensaje(idChat, idUsuario.Value, contenido);
+                await _chatService.EnviarMensaje(idChat, contenido);
                 return RedirectToAction("Conversacion", new { idChat, idVehiculo });
 
 
@@ -231,7 +231,7 @@ namespace JMCarsWeb.Controllers
 
             try
             {
-                await _chatService.EnviarMensaje(idChat, idUsuario.Value, contenido);
+                await _chatService.EnviarMensaje(idChat, contenido);
                 return RedirectToAction("ConversacionesVendedor", new { idChat, idVehiculo });
             }
             catch (Exception ex)

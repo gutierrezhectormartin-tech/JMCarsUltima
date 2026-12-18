@@ -209,7 +209,7 @@
 
         try
         {
-            await Vehiculos.CambiarEstadoVehiculo(vehiculoAConfirmar.IdVehiculo, estadoNuevo,Sesion.Usuario!.RolUsu);
+            await Vehiculos.CambiarEstadoVehiculo(vehiculoAConfirmar.IdVehiculo, estadoNuevo);
             mensaje = estadoNuevo == 4 ? "La publicacion fue inactivada" : "La publicacion fue activada";
             await Recargar();
         }

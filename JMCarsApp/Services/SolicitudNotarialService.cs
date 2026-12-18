@@ -81,12 +81,11 @@ namespace JMCarsApp.Services
             }
         }
 
-        public async Task Aceptar(int idSolicitud, int idEscribano)
+        public async Task Aceptar(int idSolicitud)
         {
             try
             {
-                var request = new { IdEscribano = idEscribano };
-                var respuesta = await _httpClient.PutAsJsonAsync($"api/solicitudnotarial/{idSolicitud}/aceptar", request);
+                var respuesta = await _httpClient.PutAsync($"api/solicitudnotarial/{idSolicitud}/aceptar", null);
 
                 if (!respuesta.IsSuccessStatusCode)
                 {
@@ -99,12 +98,11 @@ namespace JMCarsApp.Services
             }
         }
 
-        public async Task Rechazar(int idSolicitud, int idEscribano)
+        public async Task Rechazar(int idSolicitud)
         {
             try
             {
-                var request = new { IdEscribano = idEscribano };
-                var respuesta = await _httpClient.PutAsJsonAsync($"api/solicitudnotarial/{idSolicitud}/rechazar", request);
+                var respuesta = await _httpClient.PutAsync($"api/solicitudnotarial/{idSolicitud}/rechazar", null);
 
                 if (!respuesta.IsSuccessStatusCode)
                 {
@@ -117,11 +115,11 @@ namespace JMCarsApp.Services
             }
         }
 
-        public async Task CambiarEstadoCompraVenta(int idCompraVenta, int idEstadoCompraVenta, int idEscribano)
+        public async Task CambiarEstadoCompraVenta(int idCompraVenta, int idEstadoCompraVenta)
         {
             try
             {
-                var request = new { IdEstadoCompraVenta = idEstadoCompraVenta, IdEscribano = idEscribano };
+                var request = new { IdEstadoCompraVenta = idEstadoCompraVenta};
                 var respuesta = await _httpClient.PutAsJsonAsync($"api/solicitudnotarial/compraventa/{idCompraVenta}/estado", request);
 
                 if (!respuesta.IsSuccessStatusCode)

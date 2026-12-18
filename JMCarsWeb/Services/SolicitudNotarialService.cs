@@ -12,11 +12,11 @@ namespace JMCarsWeb.Services
             _httpClient = httpClientFactory.CreateClient("JMCarsAPI");
         }
 
-        public async Task Crear(int idCliente, int idVehiculo, int idEscribano)
+        public async Task Crear(int idVehiculo, int idEscribano)
         {
             try
             {
-                var request = new { IdCliente = idCliente, IdVehiculo = idVehiculo, IdEscribano = idEscribano };
+                var request = new {IdVehiculo = idVehiculo, IdEscribano = idEscribano };
                 var respuesta = await _httpClient.PostAsJsonAsync("api/solicitudnotarial/crear", request);
 
                 if (!respuesta.IsSuccessStatusCode)
@@ -30,12 +30,12 @@ namespace JMCarsWeb.Services
             }
         }
 
-        public async Task Aceptar(int idSolicitud, int idEscribano)
+        public async Task Aceptar(int idSolicitud)
         {
             try
             {
-                var request = new { IdEscribano = idEscribano };
-                var respuesta = await _httpClient.PutAsJsonAsync($"api/solicitudnotarial/{idSolicitud}/aceptar", request);
+               
+                var respuesta = await _httpClient.PutAsync($"api/solicitudnotarial/{idSolicitud}/aceptar", null);
 
                 if (!respuesta.IsSuccessStatusCode)
                 {
@@ -48,12 +48,11 @@ namespace JMCarsWeb.Services
             }
         }
 
-        public async Task Rechazar(int idSolicitud, int idEscribano)
+        public async Task Rechazar(int idSolicitud)
         {
             try
             {
-                var request = new { IdEscribano = idEscribano };
-                var respuesta = await _httpClient.PutAsJsonAsync($"api/solicitudnotarial/{idSolicitud}/rechazar", request);
+                var respuesta = await _httpClient.PutAsync($"api/solicitudnotarial/{idSolicitud}/rechazar", null);
 
                 if (!respuesta.IsSuccessStatusCode)
                 {
@@ -154,11 +153,11 @@ namespace JMCarsWeb.Services
             }
         }
 
-        public async Task CambiarEstadoCompraVenta(int idCompraVenta, int idEstadoCompraVenta, int idEscribano)
+        public async Task CambiarEstadoCompraVenta(int idCompraVenta, int idEstadoCompraVenta)
         {
             try
             {
-                var request = new { IdEstadoCompraVenta = idEstadoCompraVenta, IdEscribano = idEscribano };
+                var request = new { IdEstadoCompraVenta = idEstadoCompraVenta};
                 var respuesta = await _httpClient.PutAsJsonAsync($"api/solicitudnotarial/compraventa/{idCompraVenta}/estado", request);
                 if(!respuesta.IsSuccessStatusCode)
                 {

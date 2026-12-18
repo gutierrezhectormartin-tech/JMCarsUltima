@@ -76,12 +76,7 @@ namespace JMCarsWeb.Controllers
             }
 
             string controladorPerfil = idRol == 2 ? "Escribano" : "Cliente";
-            string? email = idRol == 2 ? HttpContext.Session.GetString("EmailEscribano") : HttpContext.Session.GetString("EmailCliente");
-            if(string.IsNullOrEmpty(email))
-            {
-                TempData["Error"] = "No se pudo confirmar el usuario, iniciá sesión nuevamente.";
-                return RedirectToAction("Index", "Login");
-            }
+
             if(contrasenaNueva != repetirContrasenaNueva)
             {
                 TempData["Error"] = "La contraseña nueva y su verificación no son iguales.";
@@ -89,7 +84,7 @@ namespace JMCarsWeb.Controllers
             }
             try
             {
-                await _usuarioService.ResetearContrasena(email, contrasenaActual, contrasenaNueva);
+                await _usuarioService.CambiarContrasena(contrasenaActual, contrasenaNueva);
                 TempData["Mensaje"] = "Tu contraseña se cambió con éxito.";
             }
             catch (Exception ex)

@@ -56,7 +56,7 @@
 
         try
         {
-            await ServicioUsuario.ResetearContrasena(Sesion.Usuario!.Email, contrasenaActual, contrasenaNueva);
+            await ServicioUsuario.ResetearContrasena(contrasenaActual, contrasenaNueva);
             mensaje = "Tu contraseña se cambió con éxito.";
             contrasenaActual = "";
             contrasenaNueva = "";

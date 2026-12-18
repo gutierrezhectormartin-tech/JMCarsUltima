@@ -74,7 +74,7 @@ namespace JMCarsWeb.Controllers
 
             try
             {
-                await _solicitudService.Crear(idUsuario.Value, idVehiculo, idEscribano);
+                await _solicitudService.Crear(idVehiculo, idEscribano);
                 TempData["Mensaje"] = "Solicitud enviada con éxito. El escribano la revisará a la brevedad.";
                 return RedirectToAction("MisSolicitudes");
             }
@@ -206,7 +206,7 @@ namespace JMCarsWeb.Controllers
 
             try
             {
-                await _solicitudService.Aceptar(idSolicitud, idUsuario.Value);
+                await _solicitudService.Aceptar(idSolicitud);
                 TempData["Mensaje"] = "Solicitud aceptada correctamente.";
             }
             catch (Exception ex)
@@ -231,7 +231,7 @@ namespace JMCarsWeb.Controllers
 
             try
             {
-                await _solicitudService.Rechazar(idSolicitud, idUsuario.Value);
+                await _solicitudService.Rechazar(idSolicitud);
                 TempData["Mensaje"] = "Solicitud rechazada correctamente.";
             }
             catch (Exception ex)
@@ -258,7 +258,7 @@ namespace JMCarsWeb.Controllers
 
             try
             {
-                await _solicitudService.CambiarEstadoCompraVenta(idCompraVenta, 3, idUsuario.Value);
+                await _solicitudService.CambiarEstadoCompraVenta(idCompraVenta, 3);
                 TempData["Mensaje"] = "Venta finalizada correctamente";
             }
             catch (Exception ex)
@@ -280,7 +280,7 @@ namespace JMCarsWeb.Controllers
             }
             try
             {
-                await _solicitudService.CambiarEstadoCompraVenta(idCompraVenta, 2, idUsuario.Value);
+                await _solicitudService.CambiarEstadoCompraVenta(idCompraVenta, 2);
                 TempData["Mensaje"] = "Venta rechazada correctamente";
             }
             catch (Exception ex)

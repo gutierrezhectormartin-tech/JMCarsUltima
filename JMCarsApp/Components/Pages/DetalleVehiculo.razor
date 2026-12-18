@@ -267,7 +267,7 @@ else
 
         try
         {
-            int idChat = await ServicioChat.ObtenerOCrearChat(vehiculo!.IdVehiculo, Sesion.Usuario!.IdUsuario, vehiculo.Vendedor.IdUsuario);
+            int idChat = await ServicioChat.ObtenerOCrearChat(vehiculo!.IdVehiculo);
             Navegacion.NavigateTo($"chat/{idChat}");
         }
         catch (Exception ex)

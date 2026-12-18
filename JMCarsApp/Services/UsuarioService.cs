@@ -96,11 +96,11 @@ namespace JMCarsApp.Services
             }
         }
 
-        public async Task ResetearContrasena(string email, string contrasenaActual, string contrasenaNueva)
+        public async Task CambiarContrasena(string contrasenaActual, string contrasenaNueva)
         {
             try
             {
-                var request = new { Email = email, ContrasenaActual = contrasenaActual, ContrasenaNueva = contrasenaNueva};
+                var request = new { ContrasenaActual = contrasenaActual, ContrasenaNueva = contrasenaNueva};
                 var respuesta = await _httpClient.PostAsJsonAsync("api/usuario/cambiar-contrasena", request);
 
                 if(!respuesta.IsSuccessStatusCode)

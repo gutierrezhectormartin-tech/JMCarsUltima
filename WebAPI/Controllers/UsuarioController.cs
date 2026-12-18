@@ -177,7 +177,6 @@ namespace WebAPI.Controllers
 
     public class CambiarContrasenaRequest
     {
-        public string Email { get; set; }
         public string ContrasenaActual { get; set; }
         public string ContrasenaNueva { get; set; }
     }

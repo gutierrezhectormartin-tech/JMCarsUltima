@@ -223,26 +223,25 @@ else
         procesando = true;
         mensaje = null;
         error = null;
-        int idEscribano = Sesion.Usuario!.IdUsuario;
 
         try
         {
             switch (accionAConfirmar)
             {
                 case Accion.Aceptar:
-                    await ServicioSolicitud.Aceptar(IdSolicitud, idEscribano);
+                    await ServicioSolicitud.Aceptar(IdSolicitud);
                     mensaje = "Solicitud aceptada correctamente.";
                     break;
                 case Accion.Rechazar:
-                    await ServicioSolicitud.Rechazar(IdSolicitud, idEscribano);
+                    await ServicioSolicitud.Rechazar(IdSolicitud);
                     mensaje = "Solicitud rechazada correctamente.";
                     break;
                 case Accion.FinalizarVenta:
-                    await ServicioSolicitud.CambiarEstadoCompraVenta(compraVenta!.IdCompraVenta, 3, idEscribano);
+                    await ServicioSolicitud.CambiarEstadoCompraVenta(compraVenta!.IdCompraVenta, 3);
                     mensaje = "Venta finalizada correctamente.";
                     break;
                 case Accion.RechazarVenta:
-                    await ServicioSolicitud.CambiarEstadoCompraVenta(compraVenta!.IdCompraVenta, 2, idEscribano);
+                    await ServicioSolicitud.CambiarEstadoCompraVenta(compraVenta!.IdCompraVenta, 2);
                     mensaje = "Venta rechazada correctamente.";
                     break;
             }

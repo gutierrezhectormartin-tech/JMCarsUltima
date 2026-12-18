@@ -58,11 +58,11 @@ namespace JMCarsWeb.Services
             }
         }
 
-        public async Task<int> ObtenerOCrearChat(int idVehiculo, int idComprador, int idVendedor)
+        public async Task<int> ObtenerOCrearChat(int idVehiculo)
         {
             try
             {
-                var request = new { IdVehiculo = idVehiculo, IdComprador = idComprador, IdVendedor = idVendedor };
+                var request = new { IdVehiculo = idVehiculo };
                 var respuesta = await _httpClient.PostAsJsonAsync("api/chat/obtener-o-crear", request);
                 if(respuesta.IsSuccessStatusCode)
                 {
@@ -78,11 +78,11 @@ namespace JMCarsWeb.Services
             }
         }
 
-        public async Task EnviarMensaje(int idChat, int idEmisor, string contenido)
+        public async Task EnviarMensaje(int idChat,  string contenido)
         {
             try
             {
-                var request = new { IdEmisor = idEmisor, Contenido = contenido };
+                var request = new { Contenido = contenido };
                 var respuesta = await _httpClient.PostAsJsonAsync($"api/chat/{idChat}/mensajes", request);
                 if(!respuesta.IsSuccessStatusCode)
                 {

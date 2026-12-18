@@ -145,7 +145,7 @@
 
         try
         {
-            await ServicioChat.EnviarMensaje(IdChat, Sesion.Usuario!.IdUsuario, nuevoMensaje.Trim());
+            await ServicioChat.EnviarMensaje(IdChat, nuevoMensaje.Trim());
             nuevoMensaje = null;
             await CargarMensajes();
         }
