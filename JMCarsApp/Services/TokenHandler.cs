@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using System.Net.Http.Headers;
+using System.Net;
 
 namespace JMCarsApp.Services
 {
@@ -14,14 +15,26 @@ namespace JMCarsApp.Services
             _sesion = sesion;
         }
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            if(!string.IsNullOrEmpty(_sesion.Token))
+            string? token = _sesion.Token;
+
+            if(!string.IsNullOrEmpty(token))
             {
-                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _sesion.Token);
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
             }
-            return base.SendAsync(request, cancellationToken);
+
+            HttpResponseMessage respuesta = await base.SendAsync(request, cancellationToken);
+
+            bool esLogin = request.RequestUri != null && request.RequestUri.AbsolutePath.EndsWith("api/Usuario/login", StringComparison.OrdinalIgnoreCase);
+            
+            if(!string.IsNullOrEmpty(token) && respuesta.StatusCode == HttpStatusCode.Unauthorized && !esLogin && _sesion.Token == token )
+            {
+                _sesion.Vencer();
+            }
+
+            return respuesta;
         }
     }
 }

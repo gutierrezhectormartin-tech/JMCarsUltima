@@ -81,7 +81,8 @@ namespace WebAPI.Controllers
                     return Ok(new { mensaje = "De existir el mail ingresado se enviarán instrucciones a su casilla." });
                 }
 
-                string link = $"https://localhost:7242/Usuario/ResetearContrasena?token={token.Token}";
+                string urlWeb = _configuracion["Web:BaseUrl"] ?? throw new InvalidOperationException("Falta configurar Web:BaseUrl");
+                string link = $"{urlWeb.TrimEnd('/')}/Usuario/ResetearContrasena?token={token.Token}";
 
                 await _servicioEmail.EnviarCorreoRecuperacion(pEmail, "Usuario JMCars", link);
 

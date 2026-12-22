@@ -52,7 +52,7 @@ namespace Logica
 
         public void EnviarMensaje(int pIdChat, int pIdEmisor, string pContenido)
         {
-            if(string.IsNullOrEmpty(pContenido))
+            if(string.IsNullOrWhiteSpace(pContenido))
             {
                 throw new Exception("El mensaje no puede estar vacio");
             }

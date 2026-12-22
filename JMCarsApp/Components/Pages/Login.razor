@@ -63,6 +63,11 @@
     private string? error;
     private bool cargando;
 
+    protected override void OnInitialized()
+    {
+        error = Sesion.TomarAviso();
+    }
+
     private async Task IniciarSesion()
     {
         error = null;

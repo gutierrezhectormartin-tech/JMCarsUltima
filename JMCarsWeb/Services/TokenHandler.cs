@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Headers;
+﻿using System.Net;
+using System.Net.Http.Headers;
 
 namespace JMCarsWeb.Services
 {
@@ -11,16 +12,26 @@ namespace JMCarsWeb.Services
             _httpContextAccessor = httpContextAccessor;
         }
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            string? token = _httpContextAccessor.HttpContext?.Session.GetString("Token");
+            HttpContext? contexto = _httpContextAccessor.HttpContext;
+
+            string? token = contexto?.Session.GetString("Token");
 
             if(!string.IsNullOrEmpty(token))
             {
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             }
 
-            return base.SendAsync(request, cancellationToken);
+            HttpResponseMessage respuesta = await base.SendAsync(request, cancellationToken);
+            bool esLogin = request.RequestUri != null && request.RequestUri.AbsolutePath.EndsWith("api/Usuario/login", StringComparison.OrdinalIgnoreCase);
+
+            if(!string.IsNullOrEmpty(token) && respuesta.StatusCode == HttpStatusCode.Unauthorized && !esLogin)
+            {
+                contexto!.Items["SesionVencida"] = true;
+            }
+
+            return respuesta;
         }
     }
 }

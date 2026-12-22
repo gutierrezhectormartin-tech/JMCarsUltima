@@ -46,5 +46,22 @@ namespace JMCarsApp.Services
             _estadoPantallas.Limpiar();
             CambioSesion?.Invoke();
         }
+
+        public event Action? SesionVencida;
+        public string? AvisoPendiente { get; private set; }
+
+        public void Vencer()
+        {
+            Cerrar();
+            AvisoPendiente = "Tu sesion vencio, ingresa de nuevo.";
+            SesionVencida?.Invoke();
+        }
+
+        public string? TomarAviso()
+        {
+            string? aviso = AvisoPendiente;
+            AvisoPendiente = null;
+            return aviso;
+        }
     }
 }

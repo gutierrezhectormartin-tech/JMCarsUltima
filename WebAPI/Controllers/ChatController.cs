@@ -3,6 +3,7 @@ using Logica;
 using Modelo;
 using Logica.Interfaces;
 using WebAPI.Services;
+using System.ComponentModel.DataAnnotations;
 
 namespace WebAPI.Controllers
 {
@@ -123,6 +124,7 @@ namespace WebAPI.Controllers
 
     public class EnviarMensajeRequest
     {
+        [Required(ErrorMessage = "El mnensaje No puede estar vacio")]
         public string Contenido { get; set; }
     }
 }
