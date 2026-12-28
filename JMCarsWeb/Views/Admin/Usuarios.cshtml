@@ -23,7 +23,7 @@
 
     <form asp-controller="Admin" asp-action="Usuarios" method="get" class="row g-2 mb-3">
         <div class="col-md-2">
-            <select name="tipo" class="form-select">
+            <select name="tipo" class="form-select" onchange="this.form.estado.value=''; this.form.submit();">
                 <option value="clientes" selected="@(Model.Tipo == "clientes")">Clientes</option>
                 <option value="escribanos" selected="@(Model.Tipo == "escribanos")">Escribanos</option>
             </select>
@@ -33,10 +33,14 @@
             <input type="text" name="buscar" value="@Model.Buscar" class="form-control" placeholder="Nombre, cedula, email o Nro caja" />
         </div>
         <div class="col-md-2">
-            <select name="activo" class="form-select">
+            <select name="estado" class="form-select">
                 <option value="">Todos</option>
-                <option value="true" selected="@(Model.Activo == true)">Activos</option>
-                <option value="false" selected="@(Model.Activo == false)">Inactivos</option>
+                <option value="activo" selected="@(Model.Estado == "activo")">Activos</option>
+                <option value="inactivo" selected="@(Model.Estado == "inactivo")">Inactivos</option>
+                @if(Model.Tipo == "escribanos")
+                {
+                    <option value="pendiente" selected="@(Model.Estado == "pendiente")">Pendientes</option>
+                }
             </select>
         </div>
         <div class="col-md-2 d-flex gap-1">
@@ -174,7 +178,11 @@
                                             <div class="text-muted small">@e.Telefono</div>
                                         </td>
                                         <td>
-                                            @if (e.EstadoUsu)
+                                            @if (e.Pendiente)
+                                            {
+                                                <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split"></i> Pendiente</span>
+                                            }
+                                            else if (e.EstadoUsu)
                                             {
                                                 <span class="badge bg-success"><i class="bi bi-check-circle"></i>Activo</span>
                                             }
@@ -184,7 +192,26 @@
                                             }
                                         </td>
                                         <td class="text-center">
-                                            @if (e.EstadoUsu)
+                                            @if (e.Pendiente)
+                                            {
+                                                <form asp-controller="Admin" asp-action="AprobarEscribano" method="post" class="d-inline" data-confirmar="¿Aprobar la cuenta de @e.NombreCompleto?">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@e.IdUsuario" />
+                                                    <input type="hidden" name="returnUrl" value="@volver" />
+                                                    <button type="submit" class="btn btn-outline-success btn-sm" title="Aprobar">
+                                                        <i class="bi bi-check-circle"></i> Aprobar
+                                                    </button>
+                                                </form>
+                                                <form asp-controller="Admin" asp-action="RechazarEscribano" method="post" class="d-inline" data-confirmar="¿Rechazar la cuenta de @e.NombreCompleto? Quedará inactiva.">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@e.IdUsuario" />
+                                                    <input type="hidden" name="returnUrl" value="@volver" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Rechazar">
+                                                        <i class="bi bi-x-circle"></i> Rechazar
+                                                    </button>
+                                                </form>
+                                            }
+                                            else if (e.EstadoUsu)
                                             {
                                                 <form asp-controller="Admin" asp-action="InactivarEscribano" method="post" class="d-inline" data-confirmar="¿Inactivar cuenta de usuario @e.NombreCompleto?">
                                                     @Html.AntiForgeryToken()

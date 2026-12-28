@@ -54,6 +54,7 @@ CREATE TABLE Escribano
 	IdUsuario INT FOREIGN KEY REFERENCES Usuario(IdUsuario), 
 	NumCajaProf VARCHAR(50) NOT NULL,
 	DireccionEstudio VARCHAR(200) NOT NULL,
+    Pendiente BIT NOT NULL DEFAULT 0,
 	PRIMARY KEY (IdUsuario)
 )
 GO
@@ -314,8 +315,7 @@ begin
 end
 go
 
--- Registrar Escribano (Inactivo por defecto para aprobación)
--- >>> @Contrasena llega ya hasheado con BCrypt desde la capa Logica (LogicaEscribano.Registrar).
+-- Registrar Escribano (queda Pendiente de aprobación: Estado = 0 y Pendiente = 1).-- >>> @Contrasena llega ya hasheado con BCrypt desde la capa Logica (LogicaEscribano.Registrar).
 -- >>> @FechaAceptacionTerminos se completa con la fecha/hora en que el usuario aceptó los Terminos y Condiciones en el formulario de registro.
 create proc sp_Usuario_RegistrarEscribano
 @NombreCompleto varchar(100),
@@ -342,8 +342,8 @@ begin
             raiserror ('Ya existe un escribano registrado con ese número de caja profesional.', 16, 1);
         end
 
-        insert into Usuario (NombreCompleto, Telefono, Email, Contrasena, Estado, FechaAceptacionTerminos)
-        values (@NombreCompleto, @Telefono, @Email, @Contrasena, 0, @FechaAceptacionTerminos);
+        insert into Escribano (IdUsuario, NumCajaProf, DireccionEstudio, Pendiente)
+        values (SCOPE_IDENTITY(), @NumCajaProf, @DireccionEstudio, 1);
         insert into Escribano (IdUsuario, NumCajaProf, DireccionEstudio) 
         values (SCOPE_IDENTITY(), @NumCajaProf, @DireccionEstudio);
         commit;
@@ -1339,7 +1339,7 @@ create proc sp_Escribano_ObtenerPorId
 as
 begin
 
-    select U.IdUsuario, U.NombreCompleto, U.Telefono, U.Email, U.Estado, U.FechaAceptacionTerminos, E.NumCajaProf, E.DireccionEstudio
+    select U.IdUsuario, U.NombreCompleto, U.Telefono, U.Email, U.Estado, U.FechaAceptacionTerminos, E.NumCajaProf, E.DireccionEstudio, E.Pendiente
     from Usuario U
     inner join Escribano E on U.IdUsuario = E.IdUsuario
     where U.IdUsuario = @IdUsuario;
@@ -1483,10 +1483,44 @@ create proc sp_Escribano_ListarTodos
 as
 begin
 
-    select U.IdUsuario, U.NombreCompleto, U.Telefono, U.Email, U.Estado, U.FechaAceptacionTerminos, E.NumCajaProf, E.DireccionEstudio
+    select U.IdUsuario, U.NombreCompleto, U.Telefono, U.Email, U.Estado, U.FechaAceptacionTerminos, E.NumCajaProf, E.DireccionEstudio, E.Pendiente
     from Usuario U
     join Escribano E on U.IdUsuario = E.IdUsuario
     order by U.NombreCompleto asc;
+end
+go
+
+-- Aprobar un Escribano Pendiente: queda Activo y deja de estar Pendiente
+create proc sp_Escribano_Aprobar
+@IdUsuario int
+as
+begin
+
+    begin transaction;
+    begin try
+        -- primero Usuario (mientras todavia es Pendiente), despues Escribano
+        update U set U.Estado = 1
+        from Usuario U
+        inner join Escribano E on E.IdUsuario = U.IdUsuario
+        where U.IdUsuario = @IdUsuario and E.Pendiente = 1;
+
+        update Escribano set Pendiente = 0 where IdUsuario = @IdUsuario;
+        commit transaction;
+    end try
+    begin catch
+        if @@TRANCOUNT > 0 rollback transaction;
+        throw;
+    end catch
+end
+go
+
+-- Rechazar un Escribano Pendiente: deja de ser Pendiente y queda Inactivo (Estado ya era 0)
+create proc sp_Escribano_Rechazar
+@IdUsuario int
+as
+begin
+
+    update Escribano set Pendiente = 0 where IdUsuario = @IdUsuario and Pendiente = 1;
 end
 go
 
@@ -1725,14 +1759,14 @@ GO
 INSERT INTO Usuario (NombreCompleto, Telefono, Email, Contrasena, Estado, FechaAceptacionTerminos)
 VALUES ('Laura Fernandez', '098111111', 'laura@estudio.com', '$2a$11$llXXvtghK8unawt5eMYblOcvHLjIJMm0.Iztqdl58peMXJ6vexHxu', 1, GETDATE())
 
-INSERT INTO Escribano VALUES (SCOPE_IDENTITY(), 'CP1001', '18 de Julio 1234')
+INSERT INTO Escribano (IdUsuario, NumCajaProf, DireccionEstudio, Pendiente) VALUES (SCOPE_IDENTITY(), 'CP1001', '18 de Julio 1234', 0)
 GO
 
 -- contraseña en texto plano: diego123
 INSERT INTO Usuario (NombreCompleto, Telefono, Email, Contrasena, Estado, FechaAceptacionTerminos)
 VALUES ('Diego Martinez', '098222222', 'diego@estudio.com', '$2a$11$SVsxbYkDlS8U35NpiDxO4OjsKyWEFUIaNRbOBMHyN6Yso9NxS6Bmu', 0, GETDATE())
 
-INSERT INTO Escribano VALUES (SCOPE_IDENTITY(), 'CP1002', 'Bulevar Artigas 456')
+INSERT INTO Escribano (IdUsuario, NumCajaProf, DireccionEstudio, Pendiente) VALUES (SCOPE_IDENTITY(), 'CP1002', 'Bulevar Artigas 456', 1)
 GO
 
 

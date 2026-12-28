@@ -40,6 +40,12 @@ namespace Logica
 
             if (!usuario.EstadoUsu)
             {
+                Escribano unEscribano = FabricaLogica.GetInstancia().GetLogicaEscribano().ObtenerPorId(usuario.IdUsuario);
+
+                if(unEscribano != null && unEscribano.Pendiente)
+                {
+                    throw new Exception("Tu cuenta esta pendietne de aprobacion");
+                }
                 throw new Exception("Tu cuenta de escribano no está activa. Si te registraste recientemente, un administrador tiene que aprobarla; si fue inactivada, un administrador puede reactivarla.");
             }
 

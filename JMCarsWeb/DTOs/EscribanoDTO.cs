@@ -11,6 +11,7 @@ namespace JMCarsWeb.DTOs
         [Required(ErrorMessage = "La dirección del estudio es obligatoria.")]
         [StringLength(200, ErrorMessage = "La dirección no puede superar los 200 caracteres.")]
         public string Direccion { get; set; }
+        public bool Pendiente { get; set; }
 
     }
 }

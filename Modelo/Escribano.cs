@@ -9,6 +9,7 @@ namespace Modelo
     {
         private string numeroCaja;
         private string direccion;
+        private bool pendiente;
 
         [Required(ErrorMessage = "El número de caja profesional es obligatorio.")]
         [StringLength(50, ErrorMessage = "El número de caja no puede superar los 50 caracteres.")]
@@ -29,6 +30,15 @@ namespace Modelo
             set
             {
                 direccion = value;
+            }
+        }
+
+        public bool Pendiente
+        {
+            get { return pendiente; }
+            set
+            {
+                pendiente = value;
             }
         }
 

@@ -21,5 +21,8 @@ namespace Persistencia.Interfaces
         void Activar(int pIdUsuario);
         List<Escribano> ListarTodos();
         bool TieneOperacionesEnCurso(int pIdUsuario);
+        void Aprobar(int pIdUsuario);
+        void Rechazar(int pIdUsuario);
+
     }
 }

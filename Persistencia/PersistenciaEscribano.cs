@@ -95,8 +95,12 @@ namespace Persistencia
 
                     DateTime? fechaAceptacion = lector["FechaAceptacionTerminos"] == DBNull.Value ? null : Convert.ToDateTime(lector["FechaAceptacionTerminos"]);
 
-                    return new Escribano(id, nombre, telefono, email, "", estado,
-                        Rol.Escribano, fechaAceptacion, numCaja, direccion);
+                    Escribano unEscribano = new Escribano(id, nombre, telefono, email, "", estado,
+                    Rol.Escribano, fechaAceptacion, numCaja, direccion);
+
+                    unEscribano.Pendiente = Convert.ToBoolean(lector["Pendiente"]);
+
+                    return unEscribano;
                 }
 
                 return null;
@@ -298,6 +302,7 @@ namespace Persistencia
                         "", Convert.ToBoolean(lector["Estado"]), Rol.Escribano, fechaAceptacion,
                         lector["NumCajaProf"].ToString() ?? string.Empty,
                         lector["DireccionEstudio"].ToString() ?? string.Empty);
+                        unEscribano.Pendiente = Convert.ToBoolean(lector["Pendiente"]);
 
                     lista.Add(unEscribano);
                 }
@@ -335,6 +340,49 @@ namespace Persistencia
                 int cantidad = Convert.ToInt32(oComando.ExecuteScalar());
 
                 return cantidad > 0;
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+            finally
+            {
+                oConexion.Close();
+            }
+        }
+
+        public void Aprobar(int pIdUsuario)
+        {
+            SqlConnection oConexion = new SqlConnection(Conexion.GetConexion());
+            SqlCommand oComando = new SqlCommand("sp_Escribano_Aprovar", oConexion);
+            oComando.CommandType = CommandType.StoredProcedure;
+            oComando.Parameters.AddWithValue("@IdUsuario", pIdUsuario);
+
+            try
+            {
+                oConexion.Open();
+                oComando.ExecuteNonQuery();
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+            finally
+            {
+                oConexion.Close();
+            }
+        }
+        public void Rechazar(int pIdUsuario)
+        {
+            SqlConnection oConexion = new SqlConnection(Conexion.GetConexion());
+            SqlCommand oComando = new SqlCommand("sp_Escribano_Rechazar", oConexion);
+            oComando.CommandType = CommandType.StoredProcedure;
+            oComando.Parameters.AddWithValue("@IdUsuario", pIdUsuario);
+
+            try
+            {
+                oConexion.Open();
+                oComando.ExecuteNonQuery();
             }
             catch (Exception ex)
             {

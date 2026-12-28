@@ -8,7 +8,7 @@ namespace JMCarsWeb.ViewModels
     {
         public string Tipo { get; set; }
         public string Buscar { get; set; }
-        public bool? Activo { get; set; }
+        public string? Estado { get; set; }
         public int TotalFiltrados { get; set; }
 
         public IPagedList<ClienteDTO> Clientes { get; set; } = new List<ClienteDTO>().ToPagedList(1, 10);

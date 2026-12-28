@@ -48,6 +48,11 @@ namespace Logica
             {
                 throw new Exception("El escribano no existe.");
             }
+            if (unEscribano.Pendiente)
+            {
+                throw new Exception("El escribano esta pendiente de aprobacion");
+            }
+
 
             if (!unEscribano.EstadoUsu)
             {
@@ -76,6 +81,11 @@ namespace Logica
                 throw new Exception("El escribano no existe.");
             }
 
+            if(unEscribano.Pendiente)
+            {
+                throw new Exception("El escribano esta pendiente de aprobacion");
+            }
+
             if (unEscribano.EstadoUsu)
             {
                 throw new Exception("El escribano ya se encuentra activo.");
@@ -92,6 +102,42 @@ namespace Logica
         public List<Escribano> ListarTodos()
         {
             return persistenciaEscribano.ListarTodos();
+        }
+
+        public void Aprobar(int pIdUsuario)
+        {
+            Escribano unEscribano = persistenciaEscribano.ObtenerPorId(pIdUsuario);
+
+            if(unEscribano == null)
+            {
+                throw new Exception("El escribano no existe");
+            }
+            if(!unEscribano.Pendiente)
+            {
+                throw new Exception("El escribano no esta pendiente de aprobacion");
+            }
+            if(persistenciaUsuario.ExisteEmail(unEscribano.Email))
+            {
+                throw new Exception("Ya existe una cuenta activa con el mail " + unEscribano.Email);
+            }
+            persistenciaEscribano.Aprobar(pIdUsuario);
+
+        }
+
+        public void Rechazar(int pIdUsuario)
+        {
+            Escribano unEscribano = persistenciaEscribano.ObtenerPorId(pIdUsuario);
+
+            if (unEscribano == null)
+            {
+                throw new Exception("El escribano no existe");
+            }
+            if (!unEscribano.Pendiente)
+            {
+                throw new Exception("El escribano no esta pendiente de aprobacion");
+            }
+
+            persistenciaEscribano.Rechazar(pIdUsuario);
         }
     }
 }

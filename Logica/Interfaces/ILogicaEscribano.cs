@@ -20,5 +20,8 @@ namespace Logica.Interfaces
         List<Escribano> ListarActivos();
         void Activar(int pIdUsuario);
         List<Escribano> ListarTodos();
+
+        void Aprobar(int pIdUsuario);
+        void Rechazar(int pIdUsuario);
     }
 }

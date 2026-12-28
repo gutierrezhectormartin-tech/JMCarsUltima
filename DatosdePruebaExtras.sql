@@ -65,7 +65,7 @@ WHERE U.Email LIKE '%@prueba.com'
 GO
 
 -- =========================
--- ESCRIBANOS DE PRUEBA (12, cada 4to inactivo)
+-- ESCRIBANOS DE PRUEBA (12: cada 4to inactivo y 2 pendientes).
 -- =========================
 DECLARE @HashEsc VARCHAR(255) = '$2a$11$Az5f/iOCxm6urw4ZhcsQHumUaZCZ/1vVPZCQvmflbIQ7DYWgY0/TW'
 
@@ -93,6 +93,14 @@ SELECT
            'Av. 18 de Julio 1200', 'Bvar. Artigas 800', 'Colonia 950', 'Av. Italia 3100')
 FROM Usuario U
 WHERE U.Email LIKE 'escribano%@prueba.com'
+
+-- Dos escribanos PENDIENTES de aprobacion: sin acceso (Estado 0) y con Pendiente = 1
+UPDATE U SET U.Estado = 0
+FROM Usuario U
+INNER JOIN Escribano E ON E.IdUsuario = U.IdUsuario
+WHERE E.NumCajaProf IN ('CP2006', 'CP2011')
+
+UPDATE Escribano SET Pendiente = 1 WHERE NumCajaProf IN ('CP2006', 'CP2011')
 GO
 
 -- =========================

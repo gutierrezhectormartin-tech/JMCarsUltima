@@ -145,5 +145,41 @@ namespace JMCarsWeb.Services
                 throw new Exception("No se ha podido activar el escribano: " + ex.Message);
             }
         }
+
+        public async Task Aprobar(int id)
+        {
+            try
+            {
+                var respuesta = await _httpClient.PutAsync($"api/escribano/{id}/aprobar", null);
+                if(!respuesta.IsSuccessStatusCode)
+                {
+                    string error = await ErrorHelper.LeerMensajeError(respuesta, "No se ha podido aprobar el escribano, intente nuevamente");
+                    throw new Exception(error);
+                }
+            }
+            catch (Exception ex)
+            {
+
+                throw new Exception("No se ha podido aprobar el escribano: " + ex.Message);
+            }
+        }
+
+        public async Task Rechazar(int id)
+        {
+            try
+            {
+                var respuesta = await _httpClient.PutAsync($"api/escribano/{id}/rechazar", null);
+                if (!respuesta.IsSuccessStatusCode)
+                {
+                    string error = await ErrorHelper.LeerMensajeError(respuesta, "No se ha podido rechazar el escribano, intente nuevamente");
+                    throw new Exception(error);
+                }
+            }
+            catch (Exception ex)
+            {
+
+                throw new Exception("No se ha podido rechazar el escribano: " + ex.Message);
+            }
+        }
     }
 }

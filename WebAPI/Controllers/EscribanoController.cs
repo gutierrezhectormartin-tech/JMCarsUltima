@@ -23,13 +23,13 @@ namespace WebAPI.Controllers
         [HttpPost("registrar")]
         public IActionResult Registrar([FromBody] RegistroEscribanoRequest escribano)
         {
-            if(!escribano.AceptaTerminos)
+            if (!escribano.AceptaTerminos)
             {
                 return BadRequest(new { mensaje = "Debe aceptar los terminos y condiciones para registrarse" });
             }
             if (string.IsNullOrEmpty(escribano.Escribano.Contrasena))
-            { 
-                return BadRequest(new { mensaje = "La contraseña es obligatoria." }); 
+            {
+                return BadRequest(new { mensaje = "La contraseña es obligatoria." });
             }
 
             if (!ModelState.IsValid)
@@ -93,14 +93,14 @@ namespace WebAPI.Controllers
         [HttpGet("{id}")]
         public IActionResult ObtenerPorId(int id)
         {
-            if(!User.EsAdministrador() && User.ObtenerIdUsuario() != id)
+            if (!User.EsAdministrador() && User.ObtenerIdUsuario() != id)
             {
                 return Forbid();
             }
             try
             {
                 Escribano escribano = _logicaEscribano.ObtenerPorId(id);
-                if(escribano == null)
+                if (escribano == null)
                 {
                     return NotFound(new { mensaje = "Escribano no encontrado" });
                 }
@@ -115,7 +115,7 @@ namespace WebAPI.Controllers
         [HttpPut("{id}")]
         public IActionResult ActualizarPerfil(int id, [FromBody] Escribano escribano)
         {
-            if(User.ObtenerIdUsuario() != id)
+            if (User.ObtenerIdUsuario() != id)
             {
                 return Forbid();
             }
@@ -139,7 +139,7 @@ namespace WebAPI.Controllers
         [HttpDelete("{id}/inactivar")]
         public IActionResult Inactivar(int id)
         {
-            if(!User.EsAdministrador() && User.ObtenerIdUsuario() != id)
+            if (!User.EsAdministrador() && User.ObtenerIdUsuario() != id)
             {
                 return Forbid();
             }
@@ -162,6 +162,36 @@ namespace WebAPI.Controllers
             {
                 _logicaEscribano.Activar(id);
                 return Ok(new { mensaje = "La cuenta del escribano ha sido activada" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [Authorize(Roles = "Administrador")]
+        [HttpPut("{id}/aprobar")]
+        public IActionResult Aprobar(int id)
+        {
+            try
+            {
+                _logicaEscribano.Aprobar(id);
+                return Ok(new { mensaje = "La cuenta del escribano fue aprobada" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [Authorize(Roles = "Administrador")]
+        [HttpPut("{id}/rechazar")]
+        public IActionResult Rechazar(int id)
+        {
+            try
+            {
+                _logicaEscribano.Rechazar(id);
+                return Ok(new { mensaje = "La cuenta del escribano ha sido rechazada" });
             }
             catch (Exception ex)
             {

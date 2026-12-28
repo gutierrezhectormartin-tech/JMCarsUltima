@@ -199,7 +199,7 @@ namespace JMCarsWeb.Controllers
 
 
         [HttpGet]
-        public async Task<IActionResult> Usuarios(string tipo = "clientes", string? buscar = null, bool? activo = null, int pagina = 1)
+        public async Task<IActionResult> Usuarios(string tipo = "clientes", string? buscar = null, string? estado = null, int pagina = 1)
         {
             int? idRol = HttpContext.Session.GetInt32("IdRol");
 
@@ -215,7 +215,7 @@ namespace JMCarsWeb.Controllers
             {
                 Tipo = tipo == "escribanos" ? "escribanos" : "clientes",
                 Buscar = buscar,
-                Activo = activo
+                Estado = estado
             };
 
             try
@@ -226,9 +226,17 @@ namespace JMCarsWeb.Controllers
                 {
                     IEnumerable<EscribanoDTO> filtrados = await _escribanoService.ListarTodos();
 
-                    if(activo.HasValue)
+                    if(estado == "activo")
                     {
-                        filtrados = filtrados.Where(e => e.EstadoUsu == activo.Value);
+                        filtrados = filtrados.Where(e => e.EstadoUsu);
+                    }
+                    else if(estado == "inactivo")
+                    {
+                        filtrados = filtrados.Where(e => !e.EstadoUsu && !e.Pendiente);
+                    }
+                    else if(estado == "pendiente")
+                    {
+                        filtrados = filtrados.Where(e => e.Pendiente);
                     }
                     if(texto != "")
                     {
@@ -245,9 +253,17 @@ namespace JMCarsWeb.Controllers
                 {
                     IEnumerable<ClienteDTO> filtrados = await _clienteService.ListarTodos();
 
-                    if(activo.HasValue)
+                    if(estado == "activo")
                     {
-                        filtrados = filtrados.Where(c => c.EstadoUsu == activo.Value);
+                        filtrados = filtrados.Where(c => c.EstadoUsu);
+                    }
+                    else if(estado == "inactivo")
+                    {
+                        filtrados = filtrados.Where(c => !c.EstadoUsu);
+                    }
+                    else if(estado == "pendiente")
+                    {
+                        filtrados = filtrados.Where(c => false);
                     }
                     if(texto != "")
                     {
@@ -363,6 +379,51 @@ namespace JMCarsWeb.Controllers
 
             return VolverAUsuarios(returnUrl);
         }
+
+        [HttpPost]
+        public async Task<IActionResult> AprobarEscribano(int id, string? returnUrl = null)
+        {
+            int? idRol = HttpContext.Session.GetInt32("IdRol");
+
+            if(idRol != 1)
+            {
+                TempData["Error"] = "Ningun usuario ocn permisos de administrador logueado";
+                return RedirectToAction("Index", "Login");
+            }
+            try
+            {
+                await _escribanoService.Aprobar(id);
+                TempData["Mensaje"] = "La cuenta del escribano fue aprobada";
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = ex.Message;
+            }
+            return VolverAUsuarios(returnUrl);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> RechazarEscribano(int id, string? returnUrl = null)
+        {
+            int? idRol = HttpContext.Session.GetInt32("IdRol");
+
+            if (idRol != 1)
+            {
+                TempData["Error"] = "Ningun usuario ocn permisos de administrador logueado";
+                return RedirectToAction("Index", "Login");
+            }
+            try
+            {
+                await _escribanoService.Rechazar(id);
+                TempData["Mensaje"] = "La cuenta del escribano fue rechazada";
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = ex.Message;
+            }
+            return VolverAUsuarios(returnUrl);
+        }
+
 
         private IActionResult VolverAUsuarios(string? returnUrl)
         {
