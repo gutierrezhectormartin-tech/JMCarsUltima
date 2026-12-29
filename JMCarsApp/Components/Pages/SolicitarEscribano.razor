@@ -1,0 +1,123 @@
+﻿@page "/chat/{IdChat:int}/solicitar-escribano/{IdVehiculo:int}"
+@using JMCarsApp.DTOs
+@using JMCarsApp.Services
+@inject EscribanoService ServicioEscribano
+@inject SolicitudNotarialService ServicioSolicitud
+@inject SessionService Sesion
+@inject NavigationManager Navegacion
+
+<PageTitle>Solicitar Escribano</PageTitle>
+
+<div class="mb-3">
+    <a href="@($"chat/{IdChat}")" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Volver al chat
+    </a>
+</div>
+
+<div class="mb-3">
+    <h2 class="mb-1">Solicitar Escribano</h2>
+    <div class="text-muted small">Seecciona un escribano para gestionar tu compraventa</div>
+</div>
+
+@if(!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-danger">@error</div>
+}
+@if(!string.IsNullOrEmpty(mensaje))
+{
+    <div class="alert alert-success">@mensaje</div>
+}
+
+@if(cargando)
+{
+    <p class="text-muted text-center mt-4">Cargando escribanos...</p>
+}
+else if(escribanos.Count > 0 && !enviado)
+{
+    <div class="card card-body">
+        <div class="mb-3">
+            <label class="form-label">Escribano</label>
+            <select class="form-select" @bind="idEscribano">
+                <option value="0">--Selecciona un escribano--</option>
+                @foreach(var e in escribanos)
+                {
+                    <option value="@e.IdUsuario">@e.NombreCompleto - Caja @e.NumeroCaja (@e.Direccion)</option>
+                }
+            </select>
+        </div>
+
+        <button type="button" class="btn btn-primary w-100" disabled="@enviando" @onclick="Enviar">
+            <i class="bi bi-send"></i> Enviar Solicitud
+        </button>
+    </div>
+}
+
+@code
+{
+    [Parameter] public int IdChat { get; set; }
+    [Parameter] public int IdVehiculo { get; set; }
+
+    private List<EscribanoDTO> escribanos = new List<EscribanoDTO>();
+    private int idEscribano;
+
+    private bool cargando = true;
+    private bool enviando;
+    private bool enviado;
+    private string? error;
+    private string? mensaje;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if(!Sesion.EstadoLogueado || !Sesion.EsCliente)
+        {
+            Navegacion.NavigateTo("login");
+            return;
+        }
+
+        try
+        {
+            escribanos = await ServicioEscribano.ListarActivos();
+
+            if(escribanos.Count == 0)
+            {
+                error = "No hay escribanos disponibles en eeste momento";
+            }
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task Enviar()
+    {
+        error = null;
+
+        if(idEscribano <= 0)
+        {
+            error = "Debe seleccionar un escribano";
+            return;
+        }
+
+        enviando = true;
+
+        try
+        {
+            await ServicioSolicitud.Crear(IdVehiculo, idEscribano);
+            mensaje = "Solicitud enviada con exito. El escribano la revisara a la brevedad";
+            enviado = true;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            enviando = false;
+        }
+    }
+}

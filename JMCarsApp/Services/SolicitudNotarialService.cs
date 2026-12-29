@@ -12,6 +12,24 @@ namespace JMCarsApp.Services
             _httpClient = httpClientFactory.CreateClient("JMCarsAPI");
         }
 
+        public async Task Crear(int idVehiculo, int idEscribano)
+        {
+            try
+            {
+                var request = new { IdVehiculo = idVehiculo, IdEscribano = idEscribano };
+                var respuesta = await _httpClient.PostAsJsonAsync("api/solicitudnotarial/crear", request);
+
+                if(!respuesta.IsSuccessStatusCode)
+                {
+                    throw new Exception(await ErrorHelper.LeerMensajeError(respuesta, "No se ha podido enviar la solicitud"));
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("No se ha podido enviar la solicitud: " + ex.Message);
+            }
+        }
+
         public async Task<List<SolicitudEscribanoDTO>> ListarPorEscribano(int idEscribano)
         {
             try

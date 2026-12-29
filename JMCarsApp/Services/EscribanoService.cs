@@ -30,6 +30,28 @@ namespace JMCarsApp.Services
             }
         }
 
+        public async Task<List<EscribanoDTO>> ListarActivos()
+        {
+            try
+            {
+                var respuesta = await _httpClient.GetAsync("api/escribano/activos");
+
+                if(respuesta.IsSuccessStatusCode)
+                {
+                    return await respuesta.Content.ReadFromJsonAsync<List<EscribanoDTO>>() ?? new List<EscribanoDTO>();
+                }
+                if(respuesta.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    return new List<EscribanoDTO>();
+                }
+                string error = await ErrorHelper.LeerMensajeError(respuesta, "No se ha podido obtener la lista de escribanos activos, intente nuevamente");
+                throw new Exception(error);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("No se ha podido obtener la lista de escribanos activos: " + ex.Message);
+            }
+        }
         public async Task<EscribanoDTO?> ObtenerPorId(int id)
         {
             try

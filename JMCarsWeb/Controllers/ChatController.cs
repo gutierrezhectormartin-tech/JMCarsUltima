@@ -19,7 +19,7 @@ namespace JMCarsWeb.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> IniciarChat(int idVehiculo, int idVendedor)
+        public async Task<IActionResult> IniciarChat(int idVehiculo)
         {
             int? idUsuario = HttpContext.Session.GetInt32("IdUsuario");
             int? idRol = HttpContext.Session.GetInt32("IdRol");

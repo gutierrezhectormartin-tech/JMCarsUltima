@@ -65,6 +65,17 @@
     </div>
 </div>
 
+@if(!EsVendedor && idVehiculoChat > 0 && mensajes.Count > 0)
+{
+    <div class="mb-3 text-end">
+        <a href="@($"chat/{IdChat}/solicitar-escribano/{idVehiculoChat}")" class="btn btn-outline-primary">
+            <i class="bi bi-file-earmark-text"></i> Solicitar Escribano
+
+        </a>
+
+    </div>
+}
+
 <form @onsubmit="Enviar">
     <div class="input-group">
         <input type="text" class="form-control" placeholder="Nuevo mensaje..." enterkeyhint="send"
@@ -85,6 +96,7 @@
     private bool cargando = true;
     private bool enviando;
     private string? error;
+    private int idVehiculoChat;
 
     private bool bajarPendiente;
     private PeriodicTimer temporizador = new PeriodicTimer(TimeSpan.FromSeconds(10));
@@ -101,6 +113,12 @@
         }
 
         await CargarMensajes();
+
+        if(!EsVendedor)
+        {
+            await CargarVehiculoDelChat();
+        }
+
         cargando = false;
 
         _ = ActualizarCadaDiezSegundos();
@@ -122,6 +140,25 @@
         catch (Exception ex)
         {
             error = ex.Message;
+        }
+    }
+
+    private async Task CargarVehiculoDelChat()
+    {
+        try
+        {
+            List<ChatDTO> chats = await ServicioChat.ListarChatsPorUsuario(Sesion.Usuario!.IdUsuario);
+            ChatDTO? chat = chats.FirstOrDefault(c => c.IdChat == IdChat);
+
+            if(chat?.Vehiculo != null)
+            {
+                idVehiculoChat = chat.Vehiculo.IdVehiculo;
+            }
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            throw;
         }
     }
 
