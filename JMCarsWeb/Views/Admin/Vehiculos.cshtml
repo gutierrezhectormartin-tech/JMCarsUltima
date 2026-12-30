@@ -135,7 +135,7 @@
                                     </a>
                                     @if(v.IdEstadoPublicacion == 1) //hacemos de pendiente a aproar o rechazar
                                     {
-                                        <form asp-controller="Admin" asp-action="CambiarEstado" method="post" class="d-inline">
+                                            <form asp-controller="Admin" asp-action="CambiarEstado" method="post" class="d-inline" data-confirmar="¿Aprobar esta publicacion? Quedará visible para todos.">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@v.IdVehiculo"/>
                                             <input type="hidden" name="idEstado" value="2"/>

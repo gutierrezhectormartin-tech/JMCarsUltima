@@ -29,7 +29,7 @@ namespace JMCarsApp.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se pudieron listar los chats");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("Error al listar los chats del usuario: " + ex.Message);
             }
@@ -52,7 +52,7 @@ namespace JMCarsApp.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se han podido obtener los mensajes");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("Error al obtener los mensajes: " + ex.Message);
             }
@@ -73,7 +73,7 @@ namespace JMCarsApp.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se pudo obtener o crear chat");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("Error no se pudo crear u obtener chat: " + ex.Message);
             }
@@ -92,7 +92,7 @@ namespace JMCarsApp.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("Error no se ha podido enviar el mensaje: " + ex.Message);
             }
@@ -115,7 +115,7 @@ namespace JMCarsApp.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se pudieron listar los chats");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("Error no se ha logrado listar los chats: " + ex.Message);
             }

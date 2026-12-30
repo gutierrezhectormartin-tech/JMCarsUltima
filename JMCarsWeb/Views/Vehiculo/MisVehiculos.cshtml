@@ -150,7 +150,7 @@
 
                                     @if (vehiculo.IdEstadoPublicacion == 2)
                                     {
-                                        <form asp-controller="Vehiculo" asp-action="Inactivar" asp-route-id="@vehiculo.IdVehiculo" method="post" class="d-inline">
+                                        <form asp-controller="Vehiculo" asp-action="Inactivar" asp-route-id="@vehiculo.IdVehiculo" method="post" class="d-inline" data-confirmar="¿Inactivar la publicación de @(vehiculo.Modelo?.Marca?.NombreMarca) @(vehiculo.Modelo?.Modelo)? Dejará de verse en el listado público.">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="returnUrl" value="@volver" />
                                             <button type="submit" class="btn btn-outline-warning" title="Inactivar">
@@ -160,7 +160,7 @@
                                     }
                                     else if(vehiculo.IdEstadoPublicacion == 4)
                                     {
-                                        <form asp-controller="Vehiculo" asp-action="Activar" asp-route-id="@vehiculo.IdVehiculo" method="post" class="d-inline">
+                                        <form asp-controller="Vehiculo" asp-action="Activar" asp-route-id="@vehiculo.IdVehiculo" method="post" class="d-inline" data-confirmar="¿Activar la publicación de @(vehiculo.Modelo?.Marca?.NombreMarca) @(vehiculo.Modelo?.Modelo)? Volverá a verse en el listado público.">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="returnUrl" value="@volver"/>
                                             <button type="submit" class="btn btn-outline-success" title="Activar">
@@ -183,3 +183,48 @@
         <partial name="_Paginador" model="Model.Vehiculos"/>
     }
 </div>
+<div class="modal fade" id="modalConfirmar" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow overflow-hidden">
+            <div class="modal-header" style="background-color: var(--jm-azul); color: #fff">
+                <h5 class="modal-title"><i class="bi bi-question-circle me-2"></i>Confirme la accion</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body" id="modalConfirmarTexto"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnModalConfirmar">Confirmar</button>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script>
+        
+        var modalConfirmar = new bootstrap.Modal(document.getElementById('modalConfirmar'));
+        var formPendiente = null;
+
+        //aca paro los formularios, para pedirle una confirmacion al cliente o escribano o quien sea
+        document.querySelectorAll('form[data-confirmar]').forEach(function (form) {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                formPendiente = form;
+                document.getElementById('modalConfirmarTexto').textContent = form.dataset.confirmar;
+                modalConfirmar.show();
+            });
+        });
+
+        //aca envio el formulario si le dan boton confirmar, y lo desabilito para que no le den dos veces
+        document.getElementById('btnModalConfirmar').addEventListener('click', function () {
+            this.disabled = true;
+            if (formPendiente) {
+                formPendiente.submit();
+            }
+        });
+    </script>
+}

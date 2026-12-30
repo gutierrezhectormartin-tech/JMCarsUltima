@@ -24,7 +24,7 @@ namespace JMCarsWeb.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido registar: " + ex.Message);
             }
@@ -47,7 +47,7 @@ namespace JMCarsWeb.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se ha podido obtener la lista de escribanos activos, intentelo nuevamente");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido obtener la lista de escribanos activos, intentelo nuevamente: " + ex.Message);
             }
@@ -65,7 +65,7 @@ namespace JMCarsWeb.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se ha podido obtener el escribano");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido obtener el escribano: " + ex.Message);
             }
@@ -83,7 +83,7 @@ namespace JMCarsWeb.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido actualizar el perfil: " + ex.Message);
             }
@@ -100,7 +100,7 @@ namespace JMCarsWeb.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido inactivar el escribano: " + ex.Message);
             }
@@ -123,7 +123,7 @@ namespace JMCarsWeb.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se ha podido obtener la lista de escribanos, intentelo nuevamente");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido obtener la lista de escribanos: " + ex.Message);
             }
@@ -140,7 +140,7 @@ namespace JMCarsWeb.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido activar el escribano: " + ex.Message);
             }
@@ -157,7 +157,7 @@ namespace JMCarsWeb.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
 
                 throw new Exception("No se ha podido aprobar el escribano: " + ex.Message);
@@ -175,7 +175,7 @@ namespace JMCarsWeb.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
 
                 throw new Exception("No se ha podido rechazar el escribano: " + ex.Message);

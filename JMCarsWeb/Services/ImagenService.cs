@@ -48,7 +48,7 @@ namespace JMCarsWeb.Services
                 RespuestaSubida? resultado = await respuesta.Content.ReadFromJsonAsync<RespuestaSubida>();
                 return resultado?.Rutas ?? new List<string>();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudieron subir las fotos: " + ex.Message);
             }

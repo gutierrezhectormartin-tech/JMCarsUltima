@@ -32,7 +32,7 @@ namespace JMCarsApp.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se pudo iniciar sesión, intentelo nuevamente.");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception(ex.Message);
             }
@@ -56,7 +56,7 @@ namespace JMCarsApp.Services
         //        var resultado = await respuesta.Content.ReadFromJsonAsync<ExisteMailResponse>();
         //        return resultado?.Existe ?? false;
         //    }
-        //    catch (Exception ex)
+        //    catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         //    {
         //        throw new Exception(ex.Message);
         //    }
@@ -72,7 +72,7 @@ namespace JMCarsApp.Services
                     throw new Exception(); //A drede no ponemos mas info de porque.
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception(ex.Message);
             }
@@ -90,7 +90,7 @@ namespace JMCarsApp.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception(ex.Message);
             }
@@ -109,7 +109,7 @@ namespace JMCarsApp.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception(ex.Message);
             }

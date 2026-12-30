@@ -24,7 +24,7 @@ namespace JMCarsWeb.Services
                     throw new Exception(await ErrorHelper.LeerMensajeError(respuesta, "No se pudo enviar la solicitud"));
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo enviar la solicitud: " + ex.Message);
             }
@@ -42,7 +42,7 @@ namespace JMCarsWeb.Services
                     throw new Exception(await ErrorHelper.LeerMensajeError(respuesta, "No se pudo aceptar la solicitud."));
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo aceptar la solicitud: " + ex.Message);
             }
@@ -59,7 +59,7 @@ namespace JMCarsWeb.Services
                     throw new Exception(await ErrorHelper.LeerMensajeError(respuesta, "No se pudo rechazar la solicitud."));
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo rechazar la solicitud: " + ex.Message);
             }
@@ -78,7 +78,7 @@ namespace JMCarsWeb.Services
 
                 return null;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo obtener la solicitud: " + ex.Message);
             }
@@ -101,7 +101,7 @@ namespace JMCarsWeb.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se pudo listar las solicitudes del cliente");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo listar las solicitudes del cliente: " + ex.Message);
             }
@@ -124,7 +124,7 @@ namespace JMCarsWeb.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se pudo listar las solicitudes del escribano");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo listar las solicitudes del escribano: " + ex.Message);
             }
@@ -147,7 +147,7 @@ namespace JMCarsWeb.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se pudo listar las compraventa de este escribano");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo listar las compraventas del escribano: " + ex.Message);
             }
@@ -165,7 +165,7 @@ namespace JMCarsWeb.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido actualizar el estado del compraventa: " + ex.Message);
             }

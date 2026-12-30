@@ -13,6 +13,7 @@ builder.Services.AddTransient<TokenHandler>();
 builder.Services.AddHttpClient("JMCarsAPI", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["ApiSettings:BaseUrl"]!);
+    client.Timeout = TimeSpan.FromSeconds(30);
 }).AddHttpMessageHandler<TokenHandler>();
 
 builder.Services.AddScoped<VehiculoService>();

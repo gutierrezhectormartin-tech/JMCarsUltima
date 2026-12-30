@@ -23,7 +23,7 @@ namespace JMCarsApp.Services
                 }
                 return await respuesta.Content.ReadFromJsonAsync<EstadisticasDTO>() ?? new EstadisticasDTO();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudieron obtener los indicadores: " + ex.Message);
             }
@@ -40,7 +40,7 @@ namespace JMCarsApp.Services
                 }
                 return await respuesta.Content.ReadFromJsonAsync<List<CompraVentaPorMesDTO>>() ?? new List<CompraVentaPorMesDTO>();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudieron obtener las compras por mes: " + ex.Message);
             }
@@ -57,7 +57,7 @@ namespace JMCarsApp.Services
                 }
                 return await respuesta.Content.ReadFromJsonAsync<List<MarcaPublicadaDTO>>() ?? new List<MarcaPublicadaDTO>();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudieron obtener las marcas publicadas: " + ex.Message);
             }
@@ -74,7 +74,7 @@ namespace JMCarsApp.Services
                 }
                 return await respuesta.Content.ReadFromJsonAsync<List<ModeloVendidoDTO>>() ?? new List<ModeloVendidoDTO>();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudieron obtener los modelos vendidos por marca: " + ex.Message);
             }

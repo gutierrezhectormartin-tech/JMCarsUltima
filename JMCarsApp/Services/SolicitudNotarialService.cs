@@ -24,7 +24,7 @@ namespace JMCarsApp.Services
                     throw new Exception(await ErrorHelper.LeerMensajeError(respuesta, "No se ha podido enviar la solicitud"));
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido enviar la solicitud: " + ex.Message);
             }
@@ -47,7 +47,7 @@ namespace JMCarsApp.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se pudo listar las solicitudes del escribano");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo listar las solicitudes del escribano: " + ex.Message);
             }
@@ -70,7 +70,7 @@ namespace JMCarsApp.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se pudo listar las compraventas del escribano");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo listar las compraventas del escribano: " + ex.Message);
             }
@@ -93,7 +93,7 @@ namespace JMCarsApp.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se pudo obtener la solicitud");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo obtener la solicitud: " + ex.Message);
             }
@@ -110,7 +110,7 @@ namespace JMCarsApp.Services
                     throw new Exception(await ErrorHelper.LeerMensajeError(respuesta, "No se pudo aceptar la solicitud."));
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo aceptar la solicitud: " + ex.Message);
             }
@@ -127,7 +127,7 @@ namespace JMCarsApp.Services
                     throw new Exception(await ErrorHelper.LeerMensajeError(respuesta, "No se pudo rechazar la solicitud."));
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo rechazar la solicitud: " + ex.Message);
             }
@@ -145,7 +145,7 @@ namespace JMCarsApp.Services
                     throw new Exception(await ErrorHelper.LeerMensajeError(respuesta, "No se pudo actualizar el estado de la compraventa."));
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo actualizar el estado de la compraventa: " + ex.Message);
             }

@@ -128,6 +128,11 @@
     </div>
 </div>
 
+@if(error != null)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
 <div class="mb-3 text-muted small">Mostrando @todos.Count de @total @(total == 1 ? "vehiculo" : "vehiculos")</div>
 <div class="d-flex flex-column gap-3 mb-4">
     @foreach(VehiculoDTO v in todos)
@@ -154,7 +159,7 @@
     }
 
 </div>
-@if(consultado && !cargando && todos.Count == 0)
+@if(consultado && !cargando && todos.Count == 0 && error == null)
 {
     <div class="alert alert-light text-center">No hay vehiculos con estos filtros</div>
 }
@@ -187,6 +192,7 @@
     private bool hayMas = false;
     private bool cargando = false;
     private bool consultado = false;
+    private string? error;
 
     private bool HayFiltros => idMarca != null || idModelo != null || anio != null || !string.IsNullOrEmpty(ordenPrecio);
     private List<MarcaDTO> Marcas => filtros.Modelos.Select(m => m.Marca).DistinctBy(m => m.IdMarca).OrderBy(m => m.NombreMarca).ToList();
@@ -233,6 +239,7 @@
     private async Task CargarPagina()
     {
         cargando = true;
+        error = null;
         try
         {
             PaginaDTO<VehiculoDTO> resultado = await ServicioVehiculos.ListarPublicadosPaginado(idMarca, idModelo, anio, ordenPrecio, pagina, TamanoPagina);
@@ -258,8 +265,9 @@
                 StateHasChanged();
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            error = ex.Message;
             hayMas = false;
         }
         finally

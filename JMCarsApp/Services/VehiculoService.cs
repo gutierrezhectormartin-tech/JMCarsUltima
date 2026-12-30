@@ -29,7 +29,7 @@ namespace JMCarsApp.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se ha podido listar los vehiculos publicados");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido listar los vehiculos publicados: " + ex.Message);
             }
@@ -67,7 +67,7 @@ namespace JMCarsApp.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se ha podido listar los vehiculos");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido listar los vehiculos: " + ex.Message);
             }
@@ -85,7 +85,7 @@ namespace JMCarsApp.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se ha podido cargar los filtros");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido cargar los filtros: " + ex.Message);
             }
@@ -107,7 +107,7 @@ namespace JMCarsApp.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se ha podido listar sus vehiculos, intentelo nuevamente");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido listar sus vehiculos: " + ex.Message);
             }
@@ -125,7 +125,7 @@ namespace JMCarsApp.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se pudo obtener el detalle del vehiculo");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo obtener el detalle del vehiculo: " + ex.Message);
             }
@@ -142,7 +142,7 @@ namespace JMCarsApp.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo registrar su vehiculo: " + ex.Message);
             }
@@ -160,7 +160,7 @@ namespace JMCarsApp.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo modificar el vehiculo:" + ex.Message);
             }
@@ -198,7 +198,7 @@ namespace JMCarsApp.Services
                 throw new Exception(error);
 
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("no se pudo realizar la busqueda: " + ex.Message);
             }
@@ -217,7 +217,7 @@ namespace JMCarsApp.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo cambiar el estado a la publicacion: " + ex.Message);
             }

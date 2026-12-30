@@ -24,7 +24,7 @@ namespace JMCarsWeb.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo completar el registro: " + ex.Message);
             }
@@ -44,7 +44,7 @@ namespace JMCarsWeb.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se ha podido obtener el cliente");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido obtener el cliente: " + ex.Message);
             }
@@ -61,7 +61,7 @@ namespace JMCarsWeb.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo actualizar  el perfil: " + ex.Message);
             }
@@ -78,7 +78,7 @@ namespace JMCarsWeb.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido inactivar el cliente: " + ex.Message);
             }
@@ -101,7 +101,7 @@ namespace JMCarsWeb.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se ha podido obtener la lista de clientes, intentelo nuevamente");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido obtener la lista de clientes: " + ex.Message);
             }
@@ -118,7 +118,7 @@ namespace JMCarsWeb.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido activar el cliente: " + ex.Message);
             }

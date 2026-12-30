@@ -24,7 +24,7 @@ namespace JMCarsApp.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo completar el registro: " + ex.Message);
             }
@@ -43,7 +43,7 @@ namespace JMCarsApp.Services
                 string error = await ErrorHelper.LeerMensajeError(respuesta, "No se ha podido obtener el cliente");
                 throw new Exception(error);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se ha podido obtener el cliente: " + ex.Message);
             }
@@ -60,7 +60,7 @@ namespace JMCarsApp.Services
                     throw new Exception(error);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 throw new Exception("No se pudo actualizar el perfil: " + ex.Message);
             }
